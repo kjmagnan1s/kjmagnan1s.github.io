@@ -1,7 +1,7 @@
 /* Email gate for posts with `gated: true` (see _layouts/post.html).
-   The head of the page (_layouts/default.html) adds `unlocked` to <html>
-   before first paint for anyone who already signed up, so returning readers
-   never see the fade. This script handles the form and the unlock. */
+   The head of the page (_layouts/default.html) decides who skips the gate
+   and adds `unlocked` to <html> before first paint, so those readers never
+   see the fade. This script handles the form and the unlock. */
 (function () {
   "use strict";
   var SUB_KEY = "kjm_sub";
