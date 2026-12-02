@@ -4,6 +4,16 @@
     python3 scripts/announce_post.py <slug>                      dry run: checks, recipient count, the email
     python3 scripts/announce_post.py <slug> --test you@email.com  create a draft campaign, send one test copy
     python3 scripts/announce_post.py <slug> --send                send it, after you type the slug to confirm
+    ... --audience engaged | rest | all                           who gets it (default: all)
+
+Audiences:
+  all       every subscribed contact.
+  engaged   subscribed contacts who opened or clicked any email from this project. Send this first:
+            engaged readers rarely mark mail as spam, which protects the sender reputation.
+  rest      the subscribed contacts the engaged send left out. Needs the engaged send first.
+engaged and rest each become a STATIC Plunk segment named "announce:<audience>:<slug>", fixed when
+the campaign is created, so no one gets the same post from both. A post sent to "all" can't be sent
+again to any audience, and an engaged or rest send blocks a later "all" send.
 
 <slug> is the post's short address: kevinjmagnan.com/<slug>/ (the `permalink` in _posts/).
 
@@ -160,23 +170,115 @@ def subscribed_count(key, opener=urllib.request.urlopen):
     return sum(1 for c in list_all(key, "/contacts", opener=opener) if c.get("subscribed"))
 
 
-def campaign_name(slug):
-    return f"post:{slug}"
+AUDIENCES = ("all", "engaged", "rest")
+SENT_STATES = ("SENT", "SENDING", "SCHEDULED")
 
 
-def existing_campaigns(key, slug, opener=urllib.request.urlopen):
-    items = list_all(key, "/campaigns", {"search": campaign_name(slug)}, opener=opener)
-    return [c for c in items if c.get("name") == campaign_name(slug)]
+def campaign_name(slug, audience="all"):
+    return f"post:{slug}" if audience == "all" else f"post:{slug}:{audience}"
 
 
-def draft_campaign(key, slug, fm, opener=urllib.request.urlopen):
-    """Reuse this post's DRAFT campaign if one exists (updated to the current copy), else create one."""
+def segment_name(slug, audience):
+    return f"announce:{audience}:{slug}"
+
+
+def existing_campaigns(key, slug, audience="all", opener=urllib.request.urlopen):
+    items = list_all(key, "/campaigns", {"search": campaign_name(slug, audience)}, opener=opener)
+    return [c for c in items if c.get("name") == campaign_name(slug, audience)]
+
+
+def sent_audiences(key, slug, opener=urllib.request.urlopen):
+    """The audiences this post already went to (sent, sending, or scheduled)."""
+    names = {campaign_name(slug, a): a for a in AUDIENCES}
+    items = list_all(key, "/campaigns", {"search": f"post:{slug}"}, opener=opener)
+    return {names[c["name"]] for c in items if c.get("name") in names and c.get("status") in SENT_STATES}
+
+
+def send_blocker(audience, sent):
+    """Why this audience can't be sent now, or None."""
+    if "all" in sent:
+        return "this post already went to everyone"
+    if audience in sent:
+        return f"this post already went to the {audience} audience"
+    if audience == "all" and sent:
+        return f"this post already went to {', '.join(sorted(sent))}; send 'rest' instead of 'all'"
+    if audience == "rest" and "engaged" not in sent:
+        return "send to 'engaged' first; 'rest' is whoever that send left out"
+    return None
+
+
+def contact_engaged(key, contact_id, opener=urllib.request.urlopen):
+    page = api(key, "GET", f"/events/contact/{contact_id}", opener=opener)
+    events = page if isinstance(page, list) else page.get("events", page.get("data", []))
+    return any(e.get("name") in ("email.open", "email.click") for e in events)
+
+
+def subscribed_contacts(key, opener=urllib.request.urlopen):
+    return [c for c in list_all(key, "/contacts", opener=opener) if c.get("subscribed")]
+
+
+def segment_by_name(key, name, opener=urllib.request.urlopen):
+    page = api(key, "GET", "/segments", opener=opener)
+    items = page if isinstance(page, list) else page.get("data", [])
+    return next((x for x in items if x.get("name") == name), None)
+
+
+def segment_emails(key, seg_id, opener=urllib.request.urlopen):
+    out, page_no = set(), 1
+    while page_no <= MAX_PAGES:
+        page = api(key, "GET", f"/segments/{seg_id}/contacts?page={page_no}&pageSize=100", opener=opener)
+        data = page.get("data") if isinstance(page, dict) else page
+        if not isinstance(data, list):
+            sys.exit(f"Plunk segment {seg_id} returned no data list; stopping")
+        out |= {(c.get("email") or "").lower() for c in data}
+        if not data or page_no >= int(page.get("totalPages", page_no) if isinstance(page, dict) else page_no):
+            return out
+        page_no += 1
+    sys.exit(f"Plunk segment {seg_id} has more than {MAX_PAGES} pages; stopping")
+
+
+def audience_emails(key, slug, audience, opener=urllib.request.urlopen):
+    """The subscribed addresses this audience covers right now. Not printed, only counted."""
+    subs = subscribed_contacts(key, opener)
+    if audience == "all":
+        return {c["email"].lower() for c in subs}
+    if audience == "engaged":
+        return {c["email"].lower() for c in subs if contact_engaged(key, c["id"], opener)}
+    seg = segment_by_name(key, segment_name(slug, "engaged"), opener)
+    if not seg:
+        sys.exit("no engaged segment for this post: send to 'engaged' first")
+    got = segment_emails(key, seg["id"], opener)
+    return {c["email"].lower() for c in subs} - got
+
+
+def set_segment(key, slug, audience, emails, opener=urllib.request.urlopen):
+    """Make the post's STATIC segment hold exactly these addresses; returns its id."""
+    name = segment_name(slug, audience)
+    seg = segment_by_name(key, name, opener)
+    if not seg:
+        seg = api(key, "POST", "/segments", {"name": name, "type": "STATIC",
+                                             "description": f"{audience} audience for {SITE}/{slug}/"}, opener=opener)
+        seg = seg.get("data", seg)
+    have = segment_emails(key, seg["id"], opener)
+    extra, missing = sorted(have - emails), sorted(emails - have)
+    for i in range(0, len(extra), 500):
+        api(key, "DELETE", f"/segments/{seg['id']}/members", {"emails": extra[i:i + 500]}, opener=opener)
+    for i in range(0, len(missing), 500):
+        api(key, "POST", f"/segments/{seg['id']}/members", {"emails": missing[i:i + 500]}, opener=opener)
+    return seg["id"]
+
+
+def draft_campaign(key, slug, fm, audience="all", emails=None, opener=urllib.request.urlopen):
+    """Reuse this post's DRAFT campaign for the audience if one exists (updated to the current copy
+    and audience), else create one. engaged and rest get their STATIC segment filled first."""
     frm, name, reply = sender()
-    payload = {"name": campaign_name(slug), "description": f"{SITE}/{slug}/",
+    payload = {"name": campaign_name(slug, audience), "description": f"{SITE}/{slug}/",
                "subject": subject_for(fm), "body": body_for(slug, fm),
                "from": frm, "fromName": name, "replyTo": reply,
                "type": "MARKETING", "audienceType": "ALL"}
-    for c in existing_campaigns(key, slug, opener):
+    if audience != "all":
+        payload.update(audienceType="SEGMENT", segmentId=set_segment(key, slug, audience, emails, opener))
+    for c in existing_campaigns(key, slug, audience, opener):
         if c.get("status") == "DRAFT":
             api(key, "PUT", f"/campaigns/{c['id']}", payload, opener=opener)
             return c["id"]
@@ -190,7 +292,8 @@ def main(argv=None):
     ap.add_argument("slug")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--test", metavar="EMAIL", help="send one test copy to this address")
-    mode.add_argument("--send", action="store_true", help="send to the whole list (asks you to type the slug)")
+    mode.add_argument("--send", action="store_true", help="send to the audience (asks you to type the slug)")
+    ap.add_argument("--audience", choices=AUDIENCES, default="all", help="who gets it (default: all)")
     a = ap.parse_args(argv)
 
     slug = a.slug.strip("/").lower()
@@ -206,19 +309,20 @@ def main(argv=None):
         sys.exit(f"{SITE}/{slug}/ isn't live with the gated layout yet: deploy first")
 
     key = plunk_key()
-    sent = [c for c in existing_campaigns(key, slug) if c.get("status") in ("SENT", "SENDING", "SCHEDULED")]
-    if sent:
-        sys.exit(f"already announced: campaign {sent[0].get('id')} is {sent[0].get('status')}")
-    n = subscribed_count(key)
+    blocked = send_blocker(a.audience, sent_audiences(key, slug))
+    if blocked:
+        sys.exit(f"not sending to {a.audience}: {blocked}")
+    emails = audience_emails(key, slug, a.audience)
+    n = len(emails)
 
     print(f"Post:       {path.relative_to(ROOT)}")
     print(f"URL:        {SITE}/{slug}/")
-    print(f"Recipients: {n} subscribed contacts (Plunk skips anyone who unsubscribed)")
+    print(f"Audience:   {a.audience}: {n} subscribed contacts (Plunk skips anyone who unsubscribes before it sends)")
     print(f"Subject:    {subject_for(fm)}")
     print("Body:\n" + body_for(slug, fm))
 
     if a.test:
-        cid = draft_campaign(key, slug, fm)
+        cid = draft_campaign(key, slug, fm, a.audience, emails)
         api(key, "POST", f"/campaigns/{cid}/test", {"email": a.test})
         print(f"\nTest copy sent to {a.test} from draft campaign {cid}. Nothing went to the list.")
         return 0
@@ -226,11 +330,14 @@ def main(argv=None):
         print("\nDry run: nothing was created or sent. Use --test <email> or --send.")
         return 0
 
-    typed = input(f"\nThis emails {n} people. Type the slug ({slug}) to send: ").strip()
+    if n == 0:
+        print("\nNo one is in this audience. Nothing was sent.")
+        return 1
+    typed = input(f"\nThis emails {n} people ({a.audience}). Type the slug ({slug}) to send: ").strip()
     if typed != slug:
         print("Didn't match. Nothing was sent.")
         return 1
-    cid = draft_campaign(key, slug, fm)
+    cid = draft_campaign(key, slug, fm, a.audience, emails)
     api(key, "POST", f"/campaigns/{cid}/send", {})
     print(f"Sent: campaign {cid} is queued in Plunk. Stats: GET /campaigns/{cid}/stats or the Plunk dashboard.")
     return 0
