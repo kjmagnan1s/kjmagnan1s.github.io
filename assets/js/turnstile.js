@@ -62,14 +62,13 @@
       form.appendChild(slot);
       st.id = ts.render(box, {
         sitekey: SITEKEY, action: ACTION, appearance: "interaction-only", size: "flexible",
-        callback: function (t) { st.token = t; st.failed = false; note.textContent = ""; settle(st, t); },
+        callback: function (t) { st.token = t; st.failed = false; st.interactive = false; note.textContent = ""; settle(st, t); },
         "expired-callback": function () { st.token = ""; },
         "before-interactive-callback": function () {
           st.interactive = true;
           note.textContent = "One more step: tick the box below to confirm you're human.";
         },
-        "after-interactive-callback": function () { st.interactive = false; },
-        "error-callback": function () { st.token = ""; st.failed = true; settle(st, ""); return true; },
+        "error-callback": function () { st.token = ""; st.failed = true; st.interactive = false; settle(st, ""); return true; },
         "unsupported-callback": function () { st.failed = true; settle(st, ""); },
       });
       return st;
@@ -107,13 +106,13 @@
     var p = widgets.get(form);
     if (!p) return;
     p.then(function (st) {
-      st.token = ""; st.failed = false;
+      st.token = ""; st.failed = false; st.interactive = false;
       window.turnstile.reset(st.id);
     }).catch(function () {});
   }
 
   function attachAll() {
-    document.querySelectorAll("form[data-turnstile]").forEach(function (f) { attach(f); });
+    document.querySelectorAll("form[data-turnstile]").forEach(function (f) { if (f.getClientRects().length) attach(f); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attachAll);
   else attachAll();
