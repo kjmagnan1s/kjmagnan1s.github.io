@@ -17,7 +17,7 @@ request
   +-- /api/chat      -> src/worker/chat.ts      (Claude, same-origin only, rate limited)
   +-- /api/compose   -> src/worker/compose/     (Workers AI, typesafe/jev)
   +-- /api/play      -> src/worker/play/        (home page playground, typesafe/jev, rate limited)
-  +-- /api/subscribe -> src/worker/subscribe.ts (Plunk kit signup, same-origin only, rate limited)
+  +-- /api/subscribe -> src/worker/subscribe.ts (Plunk signup for the kit and post email gate, same-origin only, rate limited)
   +-- /api/health    -> { "ok": true }
   |
   +-- everything else -> env.ASSETS.fetch(request) -> _site
@@ -101,7 +101,7 @@ or 60 seconds, so that exact window cannot be expressed. The replacement:
 | ----------------- | -------------- | -------------- | -------------------------------------------- |
 | `CHAT_LIMITER`    | `/api/chat`    | 2 per 60s      | Same long-run average as 10 per 5 min, tighter burst |
 | `COMPOSE_LIMITER` | `/api/compose` | 6 per 60s      | New endpoint, no prior baseline              |
-| `SUBSCRIBE_LIMITER` | `/api/subscribe` | 3 per 60s    | Kit signup, stops scripted list stuffing     |
+| `SUBSCRIBE_LIMITER` | `/api/subscribe` | 3 per 60s    | Kit and post-gate signup, stops scripted list stuffing |
 | `PLAY_LIMITER`    | `/api/play`    | 12 per 60s     | Home page playground, each example chip is one Jev call |
 
 The key is the `CF-Connecting-IP` header, which Cloudflare sets and a caller

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import type { Env } from "./env";
-import { handleSubscribe, WELCOME_SUBJECT } from "./subscribe";
+import { handleSubscribe, WELCOME_SUBJECT, GATE_WELCOME_SUBJECT } from "./subscribe";
 
 const limiter = (success = true) => ({ limit: vi.fn().mockResolvedValue({ success }) });
 
@@ -140,6 +140,37 @@ describe("handleSubscribe", () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(none()).mockResolvedValueOnce(contactRes(true)).mockResolvedValueOnce(new Response("{}"));
     vi.stubGlobal("fetch", fetchMock);
     await handleSubscribe(post({ email: "a@b.co", source: "agents" }), env());
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).data).toMatchObject({ utm_medium: "leave-behind", utm_campaign: "agents" });
+  });
+
+  it("records a post's email gate as its own medium", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(none()).mockResolvedValueOnce(contactRes(true)).mockResolvedValueOnce(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    await handleSubscribe(post({ email: "a@b.co", source: "what-is-a-harness", medium: "gate" }), env());
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).data).toMatchObject({ utm_medium: "gate", utm_campaign: "what-is-a-harness" });
+  });
+
+  it("sends gate signups a welcome that links the post they opened", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(none()).mockResolvedValueOnce(contactRes(true)).mockResolvedValueOnce(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    await handleSubscribe(post({ email: "a@b.co", source: "what-is-a-harness", medium: "gate" }), env());
+    const sent = JSON.parse(fetchMock.mock.calls[2][1].body);
+    expect(sent.subject).toBe(GATE_WELCOME_SUBJECT);
+    expect(sent.body).toContain('href="https://kevinjmagnan.com/what-is-a-harness/"');
+    expect(sent.body).toContain('href="https://kevinjmagnan.com/kit/"');
+  });
+
+  it("keeps the kit welcome for pop-up signups", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(none()).mockResolvedValueOnce(contactRes(true)).mockResolvedValueOnce(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    await handleSubscribe(post({ email: "a@b.co", source: "agents" }), env());
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).subject).toBe(WELCOME_SUBJECT);
+  });
+
+  it("ignores an unknown medium", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(none()).mockResolvedValueOnce(contactRes(true)).mockResolvedValueOnce(new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    await handleSubscribe(post({ email: "a@b.co", source: "agents", medium: "evil" }), env());
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).data).toMatchObject({ utm_medium: "leave-behind", utm_campaign: "agents" });
   });
 

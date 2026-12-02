@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+<title>{% if page.title %}{{ page.seo_title | default: page.title }} | {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
@@ -14,7 +14,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/v2.css">
+{%- if page.gated %}
+<script>try{if(localStorage.getItem("kjm_sub"))document.documentElement.classList.add("unlocked")}catch(e){}</script>
+{%- endif %}
+{%- if page.layout == "post" %}
+{% capture seo_head %}{% seo title=false %}{% endcapture %}{{ seo_head | split: '<script type="application/ld+json">' | first }}
+{%- else %}
 {% seo title=false %}
+{%- endif %}
 </head>
 <body>
 {{ content }}
