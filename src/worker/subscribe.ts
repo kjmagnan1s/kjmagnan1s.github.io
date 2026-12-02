@@ -38,6 +38,32 @@ export function gateWelcomeBody(slug: string): string {
   ].join("\n");
 }
 
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+export const TURNSTILE_ACTION = "subscribe";
+
+export async function turnstileOk(token: unknown, request: Request, env: Env): Promise<boolean> {
+  const hostnames = new Set(
+    (env.TURNSTILE_HOSTNAMES ?? "").split(",").map((h) => h.trim()).filter(Boolean),
+  );
+  if (!env.TURNSTILE_SECRET || hostnames.size === 0) {
+    console.error("turnstile not configured");
+    return false;
+  }
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
+  const form = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) form.set("remoteip", ip);
+  try {
+    const res = await fetch(SITEVERIFY, { method: "POST", body: form, signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`siteverify ${res.status}`);
+    const r = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+    return r.success === true && r.action === TURNSTILE_ACTION && hostnames.has(r.hostname ?? "");
+  } catch (err) {
+    console.error("turnstile siteverify failed", String(err));
+    return false;
+  }
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -78,7 +104,7 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
   });
   if (!success) return json({ ok: false, error: "rate_limited" }, 429);
 
-  let data: { email?: unknown; company?: unknown; source?: unknown; medium?: unknown };
+  let data: { email?: unknown; company?: unknown; source?: unknown; medium?: unknown; turnstile?: unknown };
   try {
     data = await request.json();
   } catch {
@@ -97,6 +123,14 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
   // Optional page slug from the leave-behind pop-up (assets/js/leave-behind.js),
   // so each contact records which page brought them. Anything that isn't a
   // plain slug is dropped, never echoed.
+  // Turnstile (assets/js/turnstile.js): every signup carries a single-use
+  // token that Cloudflare must confirm before anything reaches Plunk. Fails
+  // closed: no secret, no token, a network error, or a wrong action or
+  // hostname all answer 403 and change nothing.
+  if (!(await turnstileOk(data.turnstile, request, env))) {
+    return json({ ok: false, error: "bot_check" }, 403);
+  }
+
   const rawSource = typeof data.source === "string" ? data.source : "";
   const source = /^[a-z0-9][a-z0-9/-]{0,39}$/.test(rawSource) ? rawSource : "";
   // "gate" comes from the email gate on posts (assets/js/gate.js). Any other

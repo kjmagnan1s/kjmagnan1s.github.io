@@ -38,10 +38,11 @@
     btn.disabled = true;
     say("Opening the post...");
     try {
+      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form) : "";
       var res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email, company: form.company.value, source: slug, medium: "gate" }),
+        body: JSON.stringify({ email: email, company: form.company.value, source: slug, medium: "gate", turnstile: turnstile }),
       });
       if (res.ok) {
         try { localStorage.setItem(SUB_KEY, "1"); } catch (err) {}
@@ -53,6 +54,7 @@
     } catch (err) {
       say("Something went wrong on my end. Try again in a minute.", true);
     }
+    if (window.kjmTurnstile) window.kjmTurnstile.reset(form);
     btn.disabled = false;
   });
 })();

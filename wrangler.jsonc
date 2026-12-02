@@ -29,7 +29,10 @@
   "vars": {
     "PLUNK_FROM": "kevin@kevinjmagnan.com",
     "PLUNK_FROM_NAME": "Kevin Magnan",
-    "PLUNK_REPLY_TO": "kevinjmagnan@gmail.com"
+    "PLUNK_REPLY_TO": "kevinjmagnan@gmail.com",
+    // Hostnames Turnstile's siteverify may report for a signup. Never add
+    // localhost here; local runs set their own value in .dev.vars.
+    "TURNSTILE_HOSTNAMES": "kevinjmagnan.com,www.kevinjmagnan.com"
   },
 
   // Workers AI. The compose agent runs typesafe/jev through this.

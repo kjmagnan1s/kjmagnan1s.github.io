@@ -478,7 +478,7 @@ Composition: place the kite and robot in the right 60% of the frame. Keep the up
 <section class="band band-paper" aria-labelledby="join-title"><div class="join">
   <h2 id="join-title">Want the next <em>one?</em></h2>
   <p class="lede">Join the list and I'll send you my free kit, <em>Don't Start From Zero</em>: the GitHub repos, skills, and plugins I actually use. New guides like this one land in the same inbox.</p>
-  <form class="signup" id="kit-form" novalidate>
+  <form class="signup" id="kit-form" novalidate data-turnstile>
     <label for="kit-email" class="sr">Email address</label>
     <input id="kit-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
     <input class="hp" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -536,17 +536,20 @@ Composition: place the kite and robot in the right 60% of the frame. Keep the up
     const btn = form.querySelector("button");
     btn.disabled = true; say("Sending...");
     try {
+      const turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form) : "";
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, company: form.company.value }),
+        body: JSON.stringify({ email, company: form.company.value, turnstile }),
       });
       if (res.ok) { form.classList.add("sent"); say("You're in. Check your inbox for the kit."); try { localStorage.setItem("kjm_sub", "1"); } catch {} return; }
       say(res.status === 400 ? "That email doesn't look right. Check it and try again." : "Something went wrong on my end. Try again in a minute.", true);
     } catch { say("Something went wrong on my end. Try again in a minute.", true); }
+    if (window.kjmTurnstile) window.kjmTurnstile.reset(form);
     btn.disabled = false;
   });
 })();
 </script>
+<script src="/assets/js/turnstile.js" defer></script>
 </body>
 </html>
