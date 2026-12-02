@@ -95,8 +95,9 @@ def subject_for(fm):
 
 def body_for(slug, fm):
     """Short and plain: what the post is, one link, the TikTok it came from. Plunk adds the
-    unsubscribe footer to MARKETING campaigns."""
-    url = f"{SITE}/{slug}/"
+    unsubscribe footer to MARKETING campaigns. The post links carry ?ref=email so the gate opens
+    without asking a subscriber for their email again (_layouts/default.html)."""
+    url = f"{SITE}/{slug}/?ref=email"
     title, dek = html.escape(fm["title"]), html.escape(fm["dek"])
     parts = [
         f'<p>New post: <a href="{url}">{title}</a></p>',

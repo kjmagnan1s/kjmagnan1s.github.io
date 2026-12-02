@@ -18,7 +18,9 @@
     }
   }
 
-  try { if (localStorage.getItem(SUB_KEY)) { unlock(false); return; } } catch (e) {}
+  // The head script (_layouts/default.html) has already decided: a known
+  // subscriber or an emailed link (?ref=email) adds html.unlocked.
+  if (document.documentElement.classList.contains("unlocked")) { unlock(false); return; }
 
   var form = gate.querySelector("form");
   var status = gate.querySelector(".gate-status");
