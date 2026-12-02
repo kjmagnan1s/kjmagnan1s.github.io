@@ -17,13 +17,14 @@ again to any audience, and an engaged or rest send blocks a later "all" send.
 
 <slug> is the post's short address: kevinjmagnan.com/<slug>/ (the `permalink` in _posts/).
 
-It sends a Plunk MARKETING campaign to audience ALL: every subscribed contact in the site's own
-Plunk project. Plunk skips anyone who unsubscribed and adds the unsubscribe link itself.
+It sends a Plunk MARKETING campaign in the site's own Plunk project: to audience ALL for "all",
+else to the audience's segment. Plunk skips anyone who unsubscribed and adds the unsubscribe link itself.
 
 Guards, in order:
   - the post exists in _posts/, isn't held (status "held" or published: false), and is live
     at its URL (200 and the gated layout);
-  - no campaign named "post:<slug>" has already been sent (one announcement per post);
+  - no campaign for this post ("post:<slug>", or "post:<slug>:<audience>" for engaged and rest)
+    blocks this audience (see Audiences above);
   - --send asks you to type the slug before anything goes out. There is no flag to skip that.
 
 The Plunk secret key comes from PLUNK_SECRET_KEY, else macOS Keychain PLUNK_SECRET_KEY_WEBSITE.

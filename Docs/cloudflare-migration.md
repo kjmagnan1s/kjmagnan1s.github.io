@@ -17,7 +17,7 @@ request
   +-- /api/chat      -> src/worker/chat.ts      (Claude, same-origin only, rate limited)
   +-- /api/compose   -> src/worker/compose/     (Workers AI, typesafe/jev)
   +-- /api/play      -> src/worker/play/        (home page playground, typesafe/jev, rate limited)
-  +-- /api/subscribe -> src/worker/subscribe.ts (Plunk signup for the kit and post email gate, same-origin only, rate limited)
+  +-- /api/subscribe -> src/worker/subscribe.ts (Plunk signup for the kit and post email gate, same-origin only, rate limited, Turnstile)
   +-- /api/health    -> { "ok": true }
   |
   +-- everything else -> env.ASSETS.fetch(request) -> _site
@@ -60,11 +60,16 @@ it in.
 wrangler secret put ANTHROPIC_API_KEY
 wrangler secret put TYPESAFE_API_KEY   # /api/play, and the compose agent if it needs it
 wrangler secret put PLUNK_SECRET_KEY   # /api/subscribe
+wrangler secret put TURNSTILE_SECRET   # /api/subscribe bot check
 ```
 
 The Plunk sender address is not a secret. It is the `PLUNK_FROM` var in
 `wrangler.jsonc`. Until both are set, `/api/subscribe` returns 503 with
 `{"ok":false,"error":"not_configured"}`.
+
+`/api/subscribe` also needs `TURNSTILE_SECRET` and the `TURNSTILE_HOSTNAMES` var
+in `wrangler.jsonc`. Without either, every signup gets 403 with
+`{"ok":false,"error":"bot_check"}`, the same answer as a failed bot check.
 
 Secrets are per-Worker and per-environment. They are not in the repo and not in
 `wrangler.jsonc`. Until `ANTHROPIC_API_KEY` is set, `/api/chat` returns a clean
