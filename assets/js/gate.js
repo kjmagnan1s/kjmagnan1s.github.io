@@ -22,7 +22,8 @@
 
   var form = gate.querySelector("form");
   var status = gate.querySelector(".gate-status");
-  var slug = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase().replace(/[^a-z0-9/-]/g, "").slice(0, 40) || "post";
+  var path = location.pathname.match(/^\/([a-z0-9][a-z0-9/-]*)\/$/);
+  var slug = path ? path[1] : "";
   function say(msg, err) { status.textContent = msg; status.classList.toggle("err", !!err); }
 
   form.addEventListener("submit", async function (e) {
