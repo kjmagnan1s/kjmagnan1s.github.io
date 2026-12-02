@@ -52,7 +52,7 @@
         unlock(true);
         return;
       }
-      say(res.status === 400 ? "That email doesn't look right. Check it and try again." : "Something went wrong on my end. Try again in a minute.", true);
+      say(res.status === 400 ? "That email doesn't look right. Check it and try again." : res.status === 403 ? "The bot check didn't go through. Wait a few seconds and try again, or refresh the page." : "Something went wrong on my end. Try again in a minute.", true);
     } catch (err) {
       say("Something went wrong on my end. Try again in a minute.", true);
     }
