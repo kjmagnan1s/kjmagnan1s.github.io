@@ -224,16 +224,19 @@ def segment_by_name(key, name, opener=urllib.request.urlopen):
 
 
 def segment_emails(key, seg_id, opener=urllib.request.urlopen):
-    out, page_no = set(), 1
-    while page_no <= MAX_PAGES:
+    """Every member of a segment. Plunk pages these by page/pageSize and reports the member
+    total; a reply without a data list or a total exits rather than read as the whole segment."""
+    out, seen = set(), 0
+    for page_no in range(1, MAX_PAGES + 1):
         page = api(key, "GET", f"/segments/{seg_id}/contacts?page={page_no}&pageSize=100", opener=opener)
-        data = page.get("data") if isinstance(page, dict) else page
-        if not isinstance(data, list):
-            sys.exit(f"Plunk segment {seg_id} returned no data list; stopping")
+        data = page.get("data") if isinstance(page, dict) else None
+        total = page.get("total") if isinstance(page, dict) else None
+        if not isinstance(data, list) or not isinstance(total, int):
+            sys.exit(f"Plunk segment {seg_id} returned no data list or total; stopping")
         out |= {(c.get("email") or "").lower() for c in data}
-        if not data or page_no >= int(page.get("totalPages", page_no) if isinstance(page, dict) else page_no):
+        seen += len(data)
+        if not data or seen >= total:
             return out
-        page_no += 1
     sys.exit(f"Plunk segment {seg_id} has more than {MAX_PAGES} pages; stopping")
 
 

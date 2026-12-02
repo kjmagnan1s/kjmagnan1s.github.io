@@ -120,9 +120,6 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
     return json({ ok: false, error: "invalid_email" }, 400);
   }
 
-  // Optional page slug from the leave-behind pop-up (assets/js/leave-behind.js),
-  // so each contact records which page brought them. Anything that isn't a
-  // plain slug is dropped, never echoed.
   // Turnstile (assets/js/turnstile.js): every signup carries a single-use
   // token that Cloudflare must confirm before anything reaches Plunk. Fails
   // closed: no secret, no token, a network error, or a wrong action or
@@ -131,6 +128,9 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
     return json({ ok: false, error: "bot_check" }, 403);
   }
 
+  // Optional page slug from the leave-behind pop-up (assets/js/leave-behind.js),
+  // so each contact records which page brought them. Anything that isn't a
+  // plain slug is dropped, never echoed.
   const rawSource = typeof data.source === "string" ? data.source : "";
   const source = /^[a-z0-9][a-z0-9/-]{0,39}$/.test(rawSource) ? rawSource : "";
   // "gate" comes from the email gate on posts (assets/js/gate.js). Any other
