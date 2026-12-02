@@ -12,15 +12,14 @@ Plunk project. Plunk skips anyone who unsubscribed and adds the unsubscribe link
 
 Guards, in order:
   - the post exists in _posts/, isn't held (status "held" or published: false), and is live
-    at its URL (200 and the gated layout) unless --skip-live-check;
-  - no campaign named "post:<slug>" has already been sent (one announcement per post),
-    unless --again;
+    at its URL (200 and the gated layout);
+  - no campaign named "post:<slug>" has already been sent (one announcement per post);
   - --send asks you to type the slug before anything goes out. There is no flag to skip that.
 
 The Plunk secret key comes from PLUNK_SECRET_KEY, else macOS Keychain PLUNK_SECRET_KEY_WEBSITE.
 The sender, name, and reply-to come from wrangler.jsonc vars, the same ones the Worker uses.
 """
-import argparse, html, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.request
+import argparse, html, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://kevinjmagnan.com"
@@ -136,17 +135,29 @@ def api(key, method, path, body=None, opener=urllib.request.urlopen):
         sys.exit(f"Plunk {method} {path} failed: {e.code} {e.read().decode()[:300]}")
 
 
-def subscribed_count(key, opener=urllib.request.urlopen):
-    """Page through every contact and count the subscribed ones. A count, not a list:
-    nobody's address is printed."""
-    n, cursor = 0, ""
-    for _ in range(200):
-        page = api(key, "GET", f"/contacts?limit=100{'&cursor=' + cursor if cursor else ''}", opener=opener)
-        n += sum(1 for c in page.get("data", []) if c.get("subscribed"))
+MAX_PAGES = 200
+
+
+def list_all(key, path, params=None, opener=urllib.request.urlopen):
+    """Every item of a paged Plunk list. Exits on a response with no data list or more pages
+    than MAX_PAGES, so a guard never reads a partial list as the whole one."""
+    items, cursor = [], ""
+    for _ in range(MAX_PAGES):
+        q = urllib.parse.urlencode({**(params or {}), "limit": 100, **({"cursor": cursor} if cursor else {})})
+        page = api(key, "GET", f"{path}?{q}", opener=opener)
+        data = page.get("data") if isinstance(page, dict) else None
+        if not isinstance(data, list):
+            sys.exit(f"Plunk GET {path} returned no data list; stopping")
+        items += data
         if not page.get("hasMore") or not page.get("cursor"):
-            return n
+            return items
         cursor = page["cursor"]
-    return n
+    sys.exit(f"Plunk GET {path} has more than {MAX_PAGES} pages; stopping")
+
+
+def subscribed_count(key, opener=urllib.request.urlopen):
+    """Count the subscribed contacts. A count, not a list: nobody's address is printed."""
+    return sum(1 for c in list_all(key, "/contacts", opener=opener) if c.get("subscribed"))
 
 
 def campaign_name(slug):
@@ -154,8 +165,7 @@ def campaign_name(slug):
 
 
 def existing_campaigns(key, slug, opener=urllib.request.urlopen):
-    page = api(key, "GET", f"/campaigns?search={urllib.request.quote(campaign_name(slug))}&limit=100", opener=opener)
-    items = page.get("data", page if isinstance(page, list) else [])
+    items = list_all(key, "/campaigns", {"search": campaign_name(slug)}, opener=opener)
     return [c for c in items if c.get("name") == campaign_name(slug)]
 
 
@@ -181,8 +191,6 @@ def main(argv=None):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--test", metavar="EMAIL", help="send one test copy to this address")
     mode.add_argument("--send", action="store_true", help="send to the whole list (asks you to type the slug)")
-    ap.add_argument("--again", action="store_true", help="allow a second announcement of the same post")
-    ap.add_argument("--skip-live-check", action="store_true", help="don't require the post to be live yet")
     a = ap.parse_args(argv)
 
     slug = a.slug.strip("/").lower()
@@ -194,13 +202,13 @@ def main(argv=None):
     problems = post_problems(fm)
     if problems:
         sys.exit("not announcing:\n- " + "\n- ".join(problems))
-    if not a.skip_live_check and not live_check(slug):
-        sys.exit(f"{SITE}/{slug}/ isn't live with the gated layout yet: deploy first, or pass --skip-live-check")
+    if not live_check(slug):
+        sys.exit(f"{SITE}/{slug}/ isn't live with the gated layout yet: deploy first")
 
     key = plunk_key()
     sent = [c for c in existing_campaigns(key, slug) if c.get("status") in ("SENT", "SENDING", "SCHEDULED")]
-    if sent and not a.again:
-        sys.exit(f"already announced: campaign {sent[0].get('id')} is {sent[0].get('status')}. Pass --again to send another.")
+    if sent:
+        sys.exit(f"already announced: campaign {sent[0].get('id')} is {sent[0].get('status')}")
     n = subscribed_count(key)
 
     print(f"Post:       {path.relative_to(ROOT)}")
