@@ -55,7 +55,7 @@
       '<button class="kjm-x" type="button" aria-label="Close">×</button>' +
       '<p class="kjm-eyebrow">Kevin Magnan · @vibewithkevin</p>' +
       '<h2 id="kjm-title">Want the next one?</h2>' +
-      '<p>New pages like this go to my email list first. Leave your email and you\'ll get the next one when it\'s out.</p>' +
+      '<p>I email new pages like this to my list. Leave your email and you\'ll get the next one when it\'s out.</p>' +
       '<form novalidate>' +
         '<label class="kjm-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>' +
         '<input type="email" name="email" placeholder="you@email.com" required autocomplete="email" aria-label="Email">' +

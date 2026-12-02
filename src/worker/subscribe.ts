@@ -19,7 +19,7 @@ export const WELCOME_SUBJECT = "Your free kit: Don't start from zero";
 export const WELCOME_BODY = [
   "<p>Thanks for signing up.</p>",
   '<p>Here\'s the kit: <a href="https://kevinjmagnan.com/kit/">Don\'t start from zero</a>. It covers the GitHub repos, skills, and plugins I use, and how to turn what you already know into a skill of your own.</p>',
-  "<p>When I put up a new page, it comes to this list first.</p>",
+  "<p>When I put up a new page, I'll email it to you.</p>",
   "<p>Kevin</p>",
 ].join("\n");
 
@@ -33,7 +33,7 @@ export function gateWelcomeBody(slug: string): string {
     `<p>Here's the full post, so you can come back to it anytime: <a href="${url}">kevinjmagnan.com/${slug}</a></p>`,
     "<p>You can read every other post on the site now too. If a post asks for your email on another phone or laptop, type in this same address and you'll get the whole thing.</p>",
     '<p>I also made a free kit called <a href="https://kevinjmagnan.com/kit/">Don\'t start from zero</a>. It covers the GitHub repos, skills, and plugins I use, and how to turn what you already know into a skill of your own.</p>',
-    "<p>You're on my email list now. When I turn a TikTok into a new post, you get it before I share the link anywhere else.</p>",
+    "<p>You're on my email list now, so I'll email you every new post.</p>",
     "<p>Kevin</p>",
   ].join("\n");
 }
