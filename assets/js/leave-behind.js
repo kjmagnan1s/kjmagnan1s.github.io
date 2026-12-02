@@ -56,7 +56,7 @@
       '<p class="kjm-eyebrow">Kevin Magnan · @vibewithkevin</p>' +
       '<h2 id="kjm-title">Want the next one?</h2>' +
       '<p>I email new pages like this to my list. Leave your email and you\'ll get the next one when it\'s out.</p>' +
-      '<form novalidate>' +
+      '<form novalidate data-turnstile>' +
         '<label class="kjm-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>' +
         '<input type="email" name="email" placeholder="you@email.com" required autocomplete="email" aria-label="Email">' +
         '<button type="submit">Send me the next one</button>' +
@@ -101,10 +101,11 @@
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true; say("Sending...");
     try {
+      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form) : "";
       var res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email, company: form.company.value, source: slug }),
+        body: JSON.stringify({ email: email, company: form.company.value, source: slug, turnstile: turnstile }),
       });
       if (res.ok) {
         set(SUB_KEY, "1");
@@ -115,6 +116,7 @@
       }
       say(res.status === 400 ? "That email doesn't look right. Check it and try again." : "Something went wrong on my end. Try again in a minute.", true);
     } catch (err) { say("Something went wrong on my end. Try again in a minute.", true); }
+    if (window.kjmTurnstile) window.kjmTurnstile.reset(form);
     btn.disabled = false;
   });
 })();

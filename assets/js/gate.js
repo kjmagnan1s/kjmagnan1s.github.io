@@ -1,7 +1,7 @@
 /* Email gate for posts with `gated: true` (see _layouts/post.html).
-   The head of the page (_layouts/default.html) adds `unlocked` to <html>
-   before first paint for anyone who already signed up, so returning readers
-   never see the fade. This script handles the form and the unlock. */
+   The head of the page (_layouts/default.html) decides who skips the gate
+   and adds `unlocked` to <html> before first paint, so those readers never
+   see the fade. This script handles the form and the unlock. */
 (function () {
   "use strict";
   var SUB_KEY = "kjm_sub";
@@ -18,7 +18,9 @@
     }
   }
 
-  try { if (localStorage.getItem(SUB_KEY)) { unlock(false); return; } } catch (e) {}
+  // The head script (_layouts/default.html) has already decided: a known
+  // subscriber or an emailed link (?ref=email) adds html.unlocked.
+  if (document.documentElement.classList.contains("unlocked")) { unlock(false); return; }
 
   var form = gate.querySelector("form");
   var status = gate.querySelector(".gate-status");
@@ -38,10 +40,11 @@
     btn.disabled = true;
     say("Opening the post...");
     try {
+      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form) : "";
       var res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: email, company: form.company.value, source: slug, medium: "gate" }),
+        body: JSON.stringify({ email: email, company: form.company.value, source: slug, medium: "gate", turnstile: turnstile }),
       });
       if (res.ok) {
         try { localStorage.setItem(SUB_KEY, "1"); } catch (err) {}
@@ -53,6 +56,7 @@
     } catch (err) {
       say("Something went wrong on my end. Try again in a minute.", true);
     }
+    if (window.kjmTurnstile) window.kjmTurnstile.reset(form);
     btn.disabled = false;
   });
 })();

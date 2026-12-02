@@ -26,4 +26,10 @@ export interface Env {
   PLUNK_FROM?: string;
   PLUNK_FROM_NAME?: string;
   PLUNK_REPLY_TO?: string;
+
+  // Cloudflare Turnstile on every signup form (assets/js/turnstile.js).
+  // TURNSTILE_SECRET is a secret; TURNSTILE_HOSTNAMES is a comma list of the
+  // frontend hostnames siteverify may report, set in wrangler.jsonc vars.
+  TURNSTILE_SECRET?: string;
+  TURNSTILE_HOSTNAMES?: string;
 }

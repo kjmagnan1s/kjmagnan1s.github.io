@@ -15,7 +15,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/v2.css">
 {%- if page.gated %}
-<script>try{if(localStorage.getItem("kjm_sub"))document.documentElement.classList.add("unlocked")}catch(e){}</script>
+<script>
+/* Open a gated post for subscribers before first paint: anyone this browser
+   already signed up, and anyone arriving from an emailed link (?ref=email, set
+   by scripts/announce_post.py), who is remembered from then on. The marker is
+   then dropped from the address bar so a shared link doesn't carry it. */
+(function () {
+  var params = new URLSearchParams(location.search), fromEmail = params.get("ref") === "email", known = false;
+  try { if (fromEmail) localStorage.setItem("kjm_sub", "1"); known = !!localStorage.getItem("kjm_sub"); } catch (e) {}
+  if (fromEmail || known) document.documentElement.classList.add("unlocked");
+  if (fromEmail) {
+    params.delete("ref");
+    var q = params.toString();
+    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+})();
+</script>
 {%- endif %}
 {%- if page.layout == "post" %}
 {% capture seo_head %}{% seo title=false %}{% endcapture %}{{ seo_head | split: '<script type="application/ld+json">' | first }}

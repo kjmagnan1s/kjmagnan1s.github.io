@@ -620,7 +620,7 @@ layout: null
           <li><b>Your expertise as a skill:</b> a fill-in template for experts who know their field but have never written a skill.</li>
           <li><b>Bonus:</b> my library of over 80 resources for building websites.</li>
         </ul>
-        <form class="signup" id="kit-form" novalidate>
+        <form class="signup" id="kit-form" novalidate data-turnstile>
           <label for="kit-email" class="sr">Email address</label>
           <input id="kit-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
           <input class="hp" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -849,17 +849,20 @@ layout: null
     const btn = form.querySelector("button");
     btn.disabled = true; say("Sending...");
     try {
+      const turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form) : "";
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, company: form.company.value }),
+        body: JSON.stringify({ email, company: form.company.value, turnstile }),
       });
       if (res.ok) { form.classList.add("sent"); say("You're in. Check your inbox for the kit."); try { localStorage.setItem("kjm_sub", "1"); } catch {} return; }
       say(res.status === 400 ? "That email doesn't look right. Check it and try again." : "Something went wrong on my end. Try again in a minute.", true);
     } catch { say("Something went wrong on my end. Try again in a minute.", true); }
+    if (window.kjmTurnstile) window.kjmTurnstile.reset(form);
     btn.disabled = false;
   });
 })();
 </script>
+<script src="/assets/js/turnstile.js" defer></script>
 </body>
 </html>
