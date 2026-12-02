@@ -1,19 +1,66 @@
 ---
 layout: default
 ---
+{%- comment -%}
+Gated posts (front matter `gated: true`) show the text above the `<!-- gate -->`
+marker, then fade the rest behind a free email signup, like Every does.
+The full text stays in the HTML so search engines and AI answer tools can read
+and cite it; the JSON-LD below marks the hidden part with Google's paywalled-
+content markup (isAccessibleForFree + cssSelector) so it isn't read as cloaking.
+assets/js/gate.js unlocks the post and remembers the reader (localStorage kjm_sub,
+the same key the leave-behind pop-up sets).
+{%- endcomment -%}
+{%- assign gate_marker = '<!-- gate -->' -%}
+{%- if page.gated and content contains gate_marker -%}
+  {%- assign is_gated = true -%}
+  {%- assign parts = content | split: gate_marker -%}
+{%- else -%}
+  {%- assign is_gated = false -%}
+{%- endif -%}
 <header class="band band-navy">
   {% include site-nav.html %}
   <div class="wrap wrap-top wrap-read">
     <p class="eyebrow"><a href="/blog/">Writing</a> · {{ page.date | date: "%B %-d, %Y" }}</p>
     <h1 class="display display-post">{{ page.title }}</h1>
+    {%- if page.dek %}
+    <p class="lede">{{ page.dek }}</p>
+    {%- endif %}
+    {%- if page.tiktok_url %}
+    <p class="post-watch"><a href="{{ page.tiktok_url }}" rel="noopener">Watch the TikTok this post comes from &rarr;</a></p>
+    {%- endif %}
   </div>
 </header>
 
 <main class="band band-paper">
   <article class="wrap wrap-read">
+    {%- if is_gated %}
+    <div class="prose">
+      {{ parts[0] }}
+    </div>
+    <div class="gated prose" id="gated-rest" inert>
+      {{ parts[1] }}
+      {%- include post-faq.html %}
+    </div>
+    <section class="gate" aria-labelledby="gate-title">
+      <h2 id="gate-title" class="gate-title">Read the rest for free</h2>
+      <p class="gate-copy">Leave your email to read this post and every other one on the site. You'll also get my free kit, and new posts reach the list before anyone else.</p>
+      <form class="gate-form" novalidate>
+        <label class="gate-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+        <label class="gate-label" for="gate-email">Email</label>
+        <div class="gate-row">
+          <input id="gate-email" type="email" name="email" placeholder="you@email.com" required autocomplete="email" enterkeyhint="send">
+          <button type="submit">Read the full post</button>
+        </div>
+      </form>
+      <p class="gate-status" aria-live="polite"></p>
+      <p class="gate-small">Free. Unsubscribe anytime.</p>
+    </section>
+    {%- else %}
     <div class="prose">
       {{ content }}
+      {%- include post-faq.html %}
     </div>
+    {%- endif %}
     <p class="back"><a href="/blog/">&larr; All writing</a></p>
   </article>
 </main>
@@ -21,3 +68,39 @@ layout: default
 <div class="band band-navy">
   {% include site-footer.html %}
 </div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": {{ page.title | jsonify }},
+      "description": {{ page.description | default: page.dek | jsonify }},
+      "datePublished": "{{ page.date | date_to_xmlschema }}",
+      "url": "{{ site.url }}{{ page.url }}",
+      "author": { "@type": "Person", "name": "Kevin Magnan", "url": "{{ site.url }}/" }
+      {%- if page.tiktok_url %},
+      "video": { "@type": "VideoObject", "name": {{ page.title | jsonify }}, "url": {{ page.tiktok_url | jsonify }}, "uploadDate": "{{ page.date | date_to_xmlschema }}", "description": {{ page.description | default: page.dek | jsonify }}, "thumbnailUrl": "{{ site.url }}/assets/brand/apple-touch-icon.png" }
+      {%- endif %}
+      {%- if is_gated %},
+      "isAccessibleForFree": false,
+      "hasPart": { "@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".gated" }
+      {%- endif %}
+    }
+    {%- if page.faq %},
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for f in page.faq %}
+        { "@type": "Question", "name": {{ f.q | jsonify }}, "acceptedAnswer": { "@type": "Answer", "text": {{ f.a | jsonify }} } }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+    {%- endif %}
+  ]
+}
+</script>
+{%- if is_gated %}
+<script src="/assets/js/gate.js" defer></script>
+{%- endif %}

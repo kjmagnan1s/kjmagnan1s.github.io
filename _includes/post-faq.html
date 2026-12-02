@@ -1,0 +1,7 @@
+{%- if page.faq %}
+<h2>Questions people ask</h2>
+{%- for f in page.faq %}
+<h3>{{ f.q }}</h3>
+<p>{{ f.a }}</p>
+{%- endfor %}
+{%- endif %}

@@ -23,6 +23,21 @@ export const WELCOME_BODY = [
   "<p>Kevin</p>",
 ].join("\n");
 
+// Welcome for signups from a post's email gate (assets/js/gate.js). `slug` has
+// already passed the plain-slug check in handleSubscribe, so it is safe in a URL.
+export const GATE_WELCOME_SUBJECT = "You're in. Here's the full post.";
+export function gateWelcomeBody(slug: string): string {
+  const url = `https://kevinjmagnan.com/${slug}/`;
+  return [
+    "<p>Thanks for signing up.</p>",
+    `<p>Here's the full post, so you can come back to it anytime: <a href="${url}">kevinjmagnan.com/${slug}</a></p>`,
+    "<p>You can read every other post on the site now too. If a post asks for your email on another phone or laptop, type in this same address and you'll get the whole thing.</p>",
+    '<p>I also made a free kit called <a href="https://kevinjmagnan.com/kit/">Don\'t start from zero</a>. It covers the GitHub repos, skills, and plugins I use, and how to turn what you already know into a skill of your own.</p>',
+    "<p>You're on my email list now. When I turn a TikTok into a new post, you get it before I share the link anywhere else.</p>",
+    "<p>Kevin</p>",
+  ].join("\n");
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -63,7 +78,7 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
   });
   if (!success) return json({ ok: false, error: "rate_limited" }, 429);
 
-  let data: { email?: unknown; company?: unknown; source?: unknown };
+  let data: { email?: unknown; company?: unknown; source?: unknown; medium?: unknown };
   try {
     data = await request.json();
   } catch {
@@ -84,6 +99,9 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
   // plain slug is dropped, never echoed.
   const rawSource = typeof data.source === "string" ? data.source : "";
   const source = /^[a-z0-9][a-z0-9/-]{0,39}$/.test(rawSource) ? rawSource : "";
+  // "gate" comes from the email gate on posts (assets/js/gate.js). Any other
+  // value falls back to the old leave-behind/website split.
+  const medium = data.medium === "gate" ? "gate" : source ? "leave-behind" : "website";
 
   if (!env.PLUNK_SECRET_KEY || !env.PLUNK_FROM) {
     return json({ ok: false, error: "not_configured" }, 503);
@@ -114,7 +132,7 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
       data: {
         list: "kevinjmagnan.com",
         utm_source: "kevinjmagnan.com",
-        utm_medium: source ? "leave-behind" : "website",
+        utm_medium: medium,
         utm_campaign: source || "dont-start-from-zero",
         signed_up_at: new Date().toISOString(),
       },
@@ -139,8 +157,8 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
       headers,
       body: JSON.stringify({
         to: email,
-        subject: WELCOME_SUBJECT,
-        body: WELCOME_BODY,
+        subject: medium === "gate" && source ? GATE_WELCOME_SUBJECT : WELCOME_SUBJECT,
+        body: medium === "gate" && source ? gateWelcomeBody(source) : WELCOME_BODY,
         from: { name: env.PLUNK_FROM_NAME || "Kevin Magnan", email: env.PLUNK_FROM },
         reply: env.PLUNK_REPLY_TO || undefined,
       }),
