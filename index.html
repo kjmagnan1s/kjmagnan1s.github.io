@@ -442,7 +442,7 @@ layout: null
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .signup-status { margin-top: 12px; min-height: 1.4em; font-weight: 600; color: var(--ink); }
   .signup-status.err { color: var(--rust); }
-  .signup.sent { display: none; }
+  .signup.sent, .signup.sent + .kjm-turnstile { display: none; }
   .kit ul { margin-top: 24px; padding: 0; list-style: none; display: grid; gap: 10px; }
   .kit li { padding-left: 26px; position: relative; color: var(--ink-dim); line-height: 1.5; }
   .kit li::before { content: ""; position: absolute; left: 0; top: .55em; width: 12px; height: 2px; background: var(--rust); }
