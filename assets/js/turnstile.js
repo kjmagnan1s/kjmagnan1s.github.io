@@ -49,9 +49,12 @@
     if (widgets.has(form)) return widgets.get(form);
     var p = load().then(function (ts) {
       var st = { id: null, token: "", interactive: false, failed: false, waiters: [] };
+      // The widget sits on its own line right after the form, never inside it:
+      // the page forms are one-row flex layouts, and a widget inside the row
+      // squeezed the email box and button (rolled-back deploy, 2026-12-04).
       var slot = document.createElement("div");
       slot.className = "kjm-turnstile";
-      slot.style.marginTop = "8px";
+      slot.style.maxWidth = getComputedStyle(form).maxWidth;   // match the form's width cap
       var note = document.createElement("p");
       note.className = "kjm-turnstile-note";
       note.setAttribute("aria-live", "polite");
@@ -59,13 +62,14 @@
       var box = document.createElement("div");
       slot.appendChild(note);
       slot.appendChild(box);
-      form.appendChild(slot);
+      form.insertAdjacentElement("afterend", slot);
       st.id = ts.render(box, {
         sitekey: SITEKEY, action: ACTION, appearance: "interaction-only", size: "flexible",
-        callback: function (t) { st.token = t; st.failed = false; st.interactive = false; note.textContent = ""; settle(st, t); },
+        callback: function (t) { st.token = t; st.failed = false; st.interactive = false; note.textContent = ""; slot.style.margin = ""; settle(st, t); },
         "expired-callback": function () { st.token = ""; },
         "before-interactive-callback": function () {
           st.interactive = true;
+          slot.style.margin = "12px 0 4px";
           note.textContent = "One more step: tick the box below to confirm you're human.";
         },
         "error-callback": function () { st.token = ""; st.failed = true; st.interactive = false; settle(st, ""); return true; },
