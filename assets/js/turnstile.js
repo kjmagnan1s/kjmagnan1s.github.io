@@ -10,8 +10,8 @@
 
    The check starts when the page loads (or when a form added later gets
    focus), so it is usually done before the visitor finishes typing. Most
-   visitors never see it. If Turnstile wants a click, the widget appears in the
-   form with a one-line note, and the pending submit waits for the click
+   visitors never see it. If Turnstile wants a click, the widget appears right
+   after the form with a one-line note, and the pending submit waits for the click
    instead of failing. On localhost it uses Cloudflare's always-pass test key. */
 (function () {
   "use strict";

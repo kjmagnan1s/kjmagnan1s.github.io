@@ -109,6 +109,7 @@
       });
       if (res.ok) {
         set(SUB_KEY, "1");
+        if (form.nextElementSibling && form.nextElementSibling.classList.contains("kjm-turnstile")) form.nextElementSibling.remove();
         form.remove();
         say("You're in. The next one lands in your inbox.");
         setTimeout(close, 2500);
