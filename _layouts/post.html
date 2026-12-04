@@ -11,6 +11,13 @@ assets/js/gate.js unlocks the post and remembers the reader (localStorage kjm_su
 the same key the leave-behind pop-up sets).
 {%- endcomment -%}
 {%- assign gate_marker = '<!-- gate -->' -%}
+{%- comment -%} The TikTok video card goes right after the first paragraph. {%- endcomment -%}
+{%- if page.tiktok_url -%}
+  {%- capture tiktok_player %}{% include tiktok-player.html url=page.tiktok_url %}{% endcapture -%}
+  {%- assign first_para = content | split: '</p>' | first | append: '</p>' -%}
+  {%- assign content_with_player = first_para | append: tiktok_player -%}
+  {%- assign content = content | replace_first: first_para, content_with_player -%}
+{%- endif -%}
 {%- if page.gated and content contains gate_marker -%}
   {%- assign is_gated = true -%}
   {%- assign parts = content | split: gate_marker -%}
@@ -24,9 +31,6 @@ the same key the leave-behind pop-up sets).
     <h1 class="display display-post">{{ page.title }}</h1>
     {%- if page.dek %}
     <p class="lede">{{ page.dek }}</p>
-    {%- endif %}
-    {%- if page.tiktok_url %}
-    <p class="post-watch"><a href="{{ page.tiktok_url }}" rel="noopener">Watch the TikTok this post comes from &rarr;</a></p>
     {%- endif %}
   </div>
 </header>
@@ -60,6 +64,9 @@ the same key the leave-behind pop-up sets).
       {{ content }}
       {%- include post-faq.html %}
     </div>
+    {%- endif %}
+    {%- if page.tiktok_url %}
+    <p class="post-watch">This post started as a TikTok. <a href="{{ page.tiktok_url }}" target="_blank" rel="noopener">Watch the video</a>, and follow <a href="https://www.tiktok.com/@vibewithkevin" target="_blank" rel="noopener">@vibewithkevin</a> for more like it.</p>
     {%- endif %}
     <p class="back"><a href="/blog/">&larr; All writing</a></p>
   </article>

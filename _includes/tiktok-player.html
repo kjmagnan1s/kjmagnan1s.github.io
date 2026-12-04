@@ -1,0 +1,16 @@
+{%- comment -%}
+"Watch the video" card for a post with `tiktok_url` in its front matter.
+It's a plain link, so the page loads nothing from TikTok. TikTok's embed
+players (player/v1 and embed/v2) only show a "Watch on TikTok" button
+instead of the video (checked 2026-12-04), so the card sends readers
+straight to TikTok, which opens the app on phones.
+{%- endcomment -%}
+<p class="tiktok">
+  <a class="tiktok-card" href="{{ include.url }}" target="_blank" rel="noopener">
+    <span class="tiktok-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+    <span class="tiktok-text">
+      <strong>Watch the video version</strong>
+      <span>@vibewithkevin on TikTok</span>
+    </span>
+  </a>
+</p>
