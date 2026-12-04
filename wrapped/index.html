@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make your own Wrapped · Kevin Magnan</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#071a31">
+<meta name="description" content="The prompt I use to turn a year of building with AI into a Spotify Wrapped-style video, and what six rounds of notes taught me.">
+<meta property="og:title" content="Make your own Wrapped">
+<meta property="og:description" content="Turn your year of building with AI into a one-minute Wrapped-style video. The prompt, the steps, and the receipts.">
+<meta property="og:url" content="https://kevinjmagnan.com/wrapped/">
+<meta property="og:image" content="https://kevinjmagnan.com/wrapped/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://kevinjmagnan.com/wrapped/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/fonts.css" as="style">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+    --navy: #0b2340; --navy-deep: #071a31; --paper: #f3e6d3; --paper-dim: #cdbfae;
+    --orange: #e0662a; --rust: #a8431a; --ink: #0a1628; --ink-dim: #3b4a5e;
+    --font-heading: "Fraunces", Georgia, serif; --font-body: "Source Serif 4", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 19px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--orange); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+
+  .band-navy { background: var(--navy-deep); color: var(--paper); }
+  .head { max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 5vw, 64px) clamp(48px, 7vw, 96px); display: grid; grid-template-columns: 7fr 4fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .home { grid-column: 1 / -1; font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--paper); margin-bottom: clamp(24px, 5vw, 56px); }
+  .home span { color: var(--orange); margin-right: .35em; }
+  .home:hover { color: var(--orange); }
+  .kicker { font-family: var(--font-heading); font-style: italic; color: var(--orange); font-size: 1.1rem; }
+  h1 { margin-top: 12px; font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.8rem, 1.4rem + 5vw, 5.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--orange); }
+  .sub { margin-top: 24px; max-width: 46ch; font-size: 1.15rem; color: var(--paper-dim); text-wrap: pretty; }
+  .byline { margin-top: 18px; font-size: .98rem; color: var(--paper-dim); }
+  .jump { display: inline-block; margin-top: 28px; padding: 12px 22px; border-radius: 999px; background: var(--orange); color: var(--ink); font-family: var(--font-heading); font-weight: 600; text-decoration: none; }
+  .jump:hover { background: var(--paper); }
+  .head-art video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; box-shadow: 0 40px 70px -28px rgba(0,0,0,.7); }
+  @media (width < 760px) { .head { grid-template-columns: 1fr; } .head-art { max-width: 360px; } }
+
+  main .col { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 32px) clamp(64px, 8vw, 112px); }
+  main h2 { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem); line-height: 1.08; letter-spacing: -.025em; margin: 1.9em 0 .6em; padding-top: .9em; border-top: 2px solid var(--ink); text-wrap: balance; }
+  main h2:first-child { margin-top: 0; }
+  main p, main ul, main ol, main pre, main table, main figure { margin-top: 1em; }
+  main p, main li { color: #22303f; text-wrap: pretty; }
+  main ul, main ol { padding-left: 1.3em; }
+  main li { margin-top: .45em; }
+  main li::marker { color: var(--rust); }
+  main a { color: var(--rust); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  main a:hover { color: var(--ink); }
+  main strong { color: var(--ink); }
+  code { font-family: var(--mono); font-size: .82em; background: rgba(10,22,40,.07); padding: .08em .35em; border-radius: 4px; }
+
+  .prompt { position: relative; margin-top: 1.2em; }
+  .prompt pre { background: var(--navy-deep); color: var(--paper); border-radius: 10px; padding: 56px 22px 40px; max-block-size: 18rem; overflow-y: auto; overscroll-behavior: contain; font-family: var(--mono); font-size: .78rem; line-height: 1.6; white-space: pre-wrap; }
+  .prompt::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 56px; border-radius: 0 0 10px 10px; background: linear-gradient(to bottom, transparent, var(--navy-deep)); pointer-events: none; }
+  .prompt-note { font-size: .9rem; color: var(--ink-dim); margin-top: .5em; }
+  .prompt pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .copy { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; display: flex; align-items: center; gap: 10px; }
+  .copy-button { min-inline-size: 24px; min-block-size: 24px; padding: 8px 16px; border: 1px solid var(--paper-dim); border-radius: 999px; background: var(--orange); color: var(--ink); font-family: var(--font-heading); font-weight: 600; font-size: .95rem; cursor: pointer; }
+  .copy-button:hover { background: var(--paper); }
+  .copy-button[data-copied] { background: var(--paper); }
+  .tip { font-family: var(--font-heading); font-size: .9rem; color: var(--paper); opacity: 0; transition: opacity .2s; }
+  .copy-button[data-copied] + .tip, .copy-button[data-failed] + .tip { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 3.1em; margin-top: 1.1em; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .05em; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--navy-deep); color: var(--paper); font-family: var(--font-heading); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+
+  .stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stills img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 8px; box-shadow: 0 18px 34px -20px rgba(10,22,40,.6); }
+  .stills figcaption { font-size: .85rem; color: var(--ink-dim); margin-top: 6px; }
+  @media (width < 560px) { .stills { grid-template-columns: 1fr 1fr; } .stills figure:last-child { display: none; } }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: .6em .5em; border-bottom: 1px solid rgba(10,22,40,.15); }
+  th { font-family: var(--font-heading); font-weight: 600; }
+  td.num { font-family: var(--font-heading); font-weight: 700; white-space: nowrap; }
+  td code { font-size: .78em; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; }
+
+  .cta { margin-top: 2.4em; padding: 28px; border-radius: 12px; background: var(--navy-deep); color: var(--paper); }
+  .cta p { color: var(--paper-dim); }
+  .cta strong { color: var(--orange); }
+  .cta a { color: var(--paper); }
+</style>
+</head>
+<body>
+<header class="band-navy"><div class="head">
+  <a class="home" href="/"><span>&larr;</span>Kevin Magnan</a>
+  <div>
+    <p class="kicker">Wrapped 2.0</p>
+    <h1>Make your own <em>Wrapped.</em></h1>
+    <p class="sub">Spotify Wrapped shows what you listened to. I wanted one for what I built with AI this year, so I had Claude Code dig through a year of my own files and turn it into this video. Here's the prompt that makes yours.</p>
+    <p class="byline">By Kevin Magnan · @vibewithkevin</p>
+    <a class="jump" href="#the-prompt">Get the prompt</a>
+  </div>
+  <div class="head-art">
+    <video controls playsinline preload="metadata" width="720" height="1280" poster="img/poster.webp">
+      <source src="wrapped-2026.mp4" type="video/mp4">
+    </video>
+  </div>
+</div></header>
+
+<main><div class="col">
+<h2 id="what-you-get">What you end up with</h2>
+<p>A one-minute vertical video, ready for TikTok and Reels, built from your real numbers: prompts, commits, the AI tools you used, the hour you work best, and the views on what you posted. Every number comes from your own files and accounts, so you can check any of it.</p>
+<div class="stills">
+  <figure><img loading="lazy" width="720" height="1280" src="img/rip.webp" alt="The December card, showing two iOS apps, ripping down the middle"><figcaption>Where I started, ripped in half</figcaption></figure>
+  <figure><img loading="lazy" width="720" height="1280" src="img/heatmap.webp" alt="16,944 prompts above a heatmap of every day of the year"><figcaption>Every day of the year</figcaption></figure>
+  <figure><img loading="lazy" width="720" height="1280" src="img/poster-card.webp" alt="A poster card that reads The Conductor, with four numbers that earned it"><figcaption>The archetype, with proof</figcaption></figure>
+</div>
+
+<h2 id="what-you-need">What you need</h2>
+<ul>
+<li><strong>Claude Code or Codex</strong>, on the computer where you did your work this year. The year's history lives there.</li>
+<li><strong>HyperFrames</strong>, the free tool that turns web pages into video. Run <code>npx hyperframes init</code> once, or let Claude Code set it up.</li>
+<li><strong>A photo of you smiling.</strong> A real photo beats a frame from one of your videos.</li>
+<li><strong>An evening, plus a few review rounds.</strong> My first video took six rounds of notes. This prompt is written so yours takes fewer.</li>
+</ul>
+
+<h2 id="the-prompt">The prompt</h2>
+<p>Paste this into Claude Code or Codex from your home folder. It asks you six questions first, then mines your year, shows you five looks, and lets you pick a story before it builds anything.</p>
+<div class="prompt">
+  <span class="copy">
+    <button type="button" class="copy-button" command="--copy" commandfor="prompt-text" aria-label="Copy the Wrapped prompt">Copy</button>
+    <span class="tip" role="status"></span>
+  </span>
+  <pre tabindex="0" aria-label="The Wrapped prompt, scrollable"><code id="prompt-text">You&#x27;re making me a &quot;Wrapped 2.0&quot;: a 60-second vertical video of my year building with AI, in the style of Spotify Wrapped, about what I made this year. Every number must be real and checkable.
+
+BEFORE YOU START, ASK ME THESE (one message, all at once):
+1. The date range and my time zone.
+2. Every AI tool I used this year (Claude Code, Codex, Cursor, ChatGPT, Gemini, Copilot, anything else) and where its history lives on this machine.
+3. Every platform I post on (TikTok, Instagram, YouTube, LinkedIn, X) and where my analytics are.
+4. What&#x27;s private: client names, my employer, company products, repos I don&#x27;t want shown.
+5. A natural, smiling photo of me. A still photo beats a frame pulled from one of my videos.
+6. My handle and the one word viewers should comment to get this prompt (for example WRAPPED).
+
+PHASE 1. MINE THE YEAR (parallel subagents, aggregates only, no secrets):
+- Code: every git repo, deduped by commit hash. Commits by month and hour, busiest day, streaks, new repos, languages, and what I shipped in the first month.
+- AI: every tool from question 2. Prompts, sessions, tool calls, models used (count distinct model IDs across all tools), and my first month vs my last month.
+- Content: every platform from question 3. Posts, views by platform, top posts. Say when tracking started on each one.
+- Skills, plugins, automations I wrote (date them by first commit).
+Every stat gets a &quot;receipt&quot;: the file or command it came from. When two counts disagree, use the stricter one and tell me why. Never show a ratio you calculated yourself (&quot;135x&quot;) unless I approve it, and never count installed things as things I built.
+
+PHASE 2. PICK THE LOOK (stop and wait for me):
+Build one HTML page with 5 visual directions that look nothing alike, each shown as 3 stills at 9:16: the hook, a stat card, and one signature card. Use my photo. Don&#x27;t default to my old brand look. I pick one, or a mix.
+
+PHASE 3. PICK THE STORY (stop and wait for me):
+Write 3 storylines. The strongest shape: where I started (a real strength I had at the start) -&gt; a visual break that shows I moved on (a page ripping, a door slamming, a hard cut) -&gt; the payoff numbers -&gt; an archetype I earned with 3-4 numbers -&gt; a call to action.
+
+PHASE 4. BUILD IT (HyperFrames, 1080x1920, 30 fps):
+- 10 to 13 cards, about 5 seconds each, cut to the music&#x27;s beat. Pull a track from the catalog; no voiceover.
+- Frame 1 already moves: the hook text types on, big, and my photo has a gentle motion. Something new happens every 2-3 seconds.
+- One big number per card, and show its scale visually (meters, grids, a heatmap of every day). If a comparison is small (17 -&gt; 12), cut it; use the comparison with the biggest real gap.
+- Show every AI tool and every platform.
+- Captions are plain facts or comparisons (&quot;more runs than my next two combined&quot;).
+- Keep receipts in the data file and on the how-to page; the video shows only the numbers.
+- No private names from question 4, anywhere.
+- Words stay inside the TikTok/Reels safe zone (x 120-888 above y 840, x 120-780 below; y 288-1248).
+- End card: &quot;Comment &lt;WORD&gt;&quot; with a reveal animation people want to rewatch.
+
+PHASE 5. REVIEW WITH ME:
+Run `npx hyperframes check` until clean, then snapshot every card at phone width and fix what doesn&#x27;t read. Then give me a review page where I can pause on any frame and leave a comment, and keep going round by round until I say it looks good. Render the MP4 at the end.
+
+ALSO WRITE: the copy-paste version of this prompt for my followers, a short how-to page, and a blog post about what changed between rounds.</code></pre>
+</div>
+<p class="prompt-note">Scroll to read it all. <strong>Copy</strong> grabs the whole thing.</p>
+
+<h2 id="how-it-works">How it works</h2>
+<ol class="steps">
+<li>It asks before it digs. Your date range, every AI tool you used, every platform you post on, what's private, a photo, and the word people should comment.</li>
+<li>It mines your year in parallel. Separate helpers read your code history, your AI history, your posts, and the tools you wrote. Each number comes back with the file it came from.</li>
+<li>You pick a look. It mocks up five styles as still frames in one page. I picked a warm-gray hardware look with one orange accent.</li>
+<li>You pick a story. Where you started, a visual break, the payoff, and the type of builder your numbers say you are.</li>
+<li>It builds and checks. HyperFrames renders the video, checks every word against TikTok's on-screen buttons, and snapshots each card at phone size.</li>
+<li>You review it like a TikTok. A review page lets you pause on any frame and leave a note. It fixes each round and renders again.</li>
+</ol>
+
+<h2 id="six-rounds">What six rounds of notes taught me</h2>
+<p>My first render worked, and it still wasn't right. I turned every round of notes into a line in the prompt above:</p>
+<ol>
+<li>The look was dated. My usual style felt old next to Wrapped. Now the prompt shows five looks before it builds.</li>
+<li>The photo was wrong. It grabbed a video frame where I looked mad. Now it asks for a smiling photo.</li>
+<li>It only told one AI's story. Codex, Gemini, and my Instagram views were missing. Now it asks for every tool and every platform.</li>
+<li>File paths on screen read like noise. I moved the sources to the table below.</li>
+<li>Small numbers felt flat. "17 → 12 words" died next to "194 → 1,840 tool calls," so the prompt keeps the biggest real gap.</li>
+<li>The story undersold me. The first "before" card made me look like a beginner. Now it starts from the iOS apps I was shipping, then rips the page in half.</li>
+</ol>
+<p>Plan on three to five rounds of your own. Leave one note per moment, pinned to the frame. "This feels flat" plus a timestamp is plenty.</p>
+
+<h2 id="receipts">My numbers, with receipts</h2>
+<p>Every number in my video, and the file it was counted from. Window: December 3, 2025 to December 3, 2026, Central time.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Number</th><th>What it counts</th><th>Where it came from</th></tr></thead>
+<tbody>
+<tr><td class="num">16,944</td><td>prompts to Claude Code, on 331 of 366 days</td><td><code>~/.claude/history.jsonl, plus prompts found only in session transcripts</code></td></tr>
+<tr><td class="num">205</td><td>prompts on October 28, my busiest prompting day</td><td><code>history.jsonl plus transcripts, counted by day</code></td></tr>
+<tr><td class="num">2,796</td><td>Codex threads: 660 I started, plus automated reviews and scripted runs</td><td><code>~/.codex/state_5.sqlite</code></td></tr>
+<tr><td class="num">33</td><td>Gemini architecture plans</td><td><code>~/.claude/argon-plans/</code></td></tr>
+<tr><td class="num">36</td><td>distinct AI models across Claude, Codex, and Gemini</td><td><code>model IDs in transcripts, Codex threads, and Gemini logs</code></td></tr>
+<tr><td class="num">194 → 1,840</td><td>tool calls per active day, January to November</td><td><code>Claude Code stats-cache (Jan) and transcripts (Nov)</code></td></tr>
+<tr><td class="num">5,150</td><td>commits across 90 repos, deduped by hash</td><td><code>git log over every repo on my Mac</code></td></tr>
+<tr><td class="num">85%</td><td>of my commits landed after September 1</td><td><code>git log commit dates, grouped by month</code></td></tr>
+<tr><td class="num">487</td><td>commits on my busiest day, October 22</td><td><code>git log --since 2026-10-22 --until 2026-10-23</code></td></tr>
+<tr><td class="num">2,286</td><td>prompts in the 8 PM hour, my busiest</td><td><code>history.jsonl timestamps converted to Central time</code></td></tr>
+<tr><td class="num">37.5%</td><td>of my prompts came after 7 PM</td><td><code>history.jsonl timestamps converted to Central time</code></td></tr>
+<tr><td class="num">302</td><td>runs of anti-slop, my most-used skill</td><td><code>~/.claude/skill-usage/*.jsonl</code></td></tr>
+<tr><td class="num">120 · 115 · 70 · 67</td><td>runs of no-mistakes, video-use, agent-reach, and superframes, my next four skills</td><td><code>~/.claude/skill-usage/*.jsonl</code></td></tr>
+<tr><td class="num">60 · 8 · 20</td><td>skills I wrote, plugins I wrote, and Cloudflare Worker repos</td><td><code>first-commit dates in my skill and plugin repos; wrangler configs across repos</code></td></tr>
+<tr><td class="num">1,263,605</td><td>views: 1,020,370 TikTok plays + 243,235 Instagram views since Oct 16</td><td><code>TikTok snapshots and Blotato analytics</code></td></tr>
+<tr><td class="num">17 and 5</td><td>December commits to my two iOS apps</td><td><code>GitHub commits API</code></td></tr>
+<tr><td class="num">65,321</td><td>lines of Swift I wrote this year</td><td><code>git log --numstat on *.swift files across every repo</code></td></tr>
+<tr><td class="num">4,815</td><td>AI sessions that ran without me typing (since Sep 11)</td><td><code>~/.claude/projects/*/*.jsonl</code></td></tr>
+<tr><td class="num">806</td><td>subagents spawned since September 11</td><td><code>Agent tool calls in ~/.claude/projects/*/*.jsonl</code></td></tr>
+<tr><td class="num">36</td><td>scheduled background jobs</td><td><code>~/Library/LaunchAgents</code></td></tr>
+<tr><td class="num">5,611</td><td>commits run by my AI since September 11</td><td><code>git commit calls in session transcripts</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="tips">Tips before you run it</h2>
+<ul>
+<li>Claude Code deletes old session history after 30 days unless you raise <code>cleanupPeriodDays</code> in your settings. Raise it today so next year's video has the whole year.</li>
+<li>If you turned off the "Co-Authored-By" line on your commits, have it count the commits your AI made from your session history instead.</li>
+<li>Tell it which projects are private before it starts. Mine named a company product on the first pass.</li>
+</ul>
+
+<div class="cta">
+  <p><strong>Made one?</strong> Tag me on TikTok or Instagram <a href="https://www.tiktok.com/@vibewithkevin">@vibewithkevin</a>. I want to see your builder type.</p>
+</div>
+</div></main>
+
+<script>
+  const timers = new WeakMap();
+  let lastMessage = "";
+  function report(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(timers.get(button));
+    button.removeAttribute("data-copied"); button.removeAttribute("data-failed");
+    let message = ok ? "Copied" : "Copy failed";
+    if (message === lastMessage) message += "\u00A0";
+    lastMessage = message;
+    tip.textContent = "";
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    requestAnimationFrame(() => (tip.textContent = message));
+    timers.set(button, setTimeout(() => { button.removeAttribute("data-copied"); button.removeAttribute("data-failed"); tip.textContent = ""; }, 2000));
+  }
+  async function copy(button, target) {
+    const text = target.innerText.trim();
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); report(button, true); }
+    catch { report(button, false); }
+  }
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", (e) => { if (e.command === "--copy") copy(e.source, e.target); }, true);
+  } else {
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented) return;
+      const b = e.target.closest('button[command="--copy"]');
+      if (!b) return;
+      const t = document.getElementById(b.getAttribute("commandfor"));
+      if (t) copy(b, t);
+    });
+  }
+</script>
+</body>
+</html>
