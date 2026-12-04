@@ -83,17 +83,22 @@
   }
 
   /* Resolves to the form's token, or "" if Turnstile failed or never answered.
+     onWait (optional) runs once if the submit has to wait for the visitor to
+     tick the box, so the form can show "Tick the box below..." meanwhile.
      Waits QUIET_WAIT for an invisible check, and up to CLICK_WAIT while the
      visitor is being asked to tick the box. */
-  function token(form) {
+  function token(form, onWait) {
     return attach(form).then(function (st) {
       if (st.token) return st.token;
       if (st.failed) return "";
       return new Promise(function (resolve) {
-        var started = Date.now();
+        var started = Date.now(), told = false;
         st.waiters.push(resolve);
         (function check() {
           if (st.waiters.indexOf(resolve) < 0) return;            // already settled
+          // The visitor pressed send before ticking the box: tell the form so
+          // it can say what to do instead of "Sending..." (it sends on the tick).
+          if (st.interactive && !told && typeof onWait === "function") { told = true; onWait(); }
           var limit = st.interactive ? CLICK_WAIT : QUIET_WAIT;
           if (Date.now() - started >= limit) {
             st.waiters.splice(st.waiters.indexOf(resolve), 1);
