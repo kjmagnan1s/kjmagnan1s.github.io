@@ -94,9 +94,7 @@ img { max-width: 100%; height: auto; }
   .eyebrow, .lede { color: #333; }
 }
 
-/* Gated posts (_layouts/post.html, assets/js/gate.js): show the top, fade the
-   rest behind a free email signup. Returning subscribers get html.unlocked
-   before first paint. */
+/* End-of-post TikTok line (_layouts/post.html) */
 .post-watch { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(10 22 40 / .15); color: var(--ink-dim); }
 .post-watch a { color: var(--ink); font-weight: 600; text-decoration-color: var(--orange); text-underline-offset: 3px; }
 
@@ -110,6 +108,10 @@ img { max-width: 100%; height: auto; }
 .tiktok-text strong { font-family: var(--font-heading); font-size: 1.1rem; }
 .tiktok-text span { font-size: .9rem; color: var(--paper-dim); }
 @media (prefers-reduced-motion: reduce) { .tiktok-card { transition: none; } .tiktok-card:hover { transform: none; } }
+
+/* Gated posts (_layouts/post.html, assets/js/gate.js): show the top, fade the
+   rest behind a free email signup. Returning subscribers get html.unlocked
+   before first paint. */
 .gated { max-height: 11rem; overflow: hidden; margin-top: 1.1em; -webkit-mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); }
 .gated [tabindex="-1"]:focus { outline: none; }
 .gate { margin-top: -2rem; position: relative; padding: 28px clamp(20px, 4vw, 36px); border: 2px solid var(--ink); border-radius: 12px; background: #fbf4ea; color: var(--ink); }
