@@ -40,6 +40,18 @@
     return ready;
   }
 
+  // While the widget asks for a click, an empty status line right under it
+  // (signup-status, gate-status) stops reserving its blank row, so the widget
+  // doesn't leave a ~60px gap above the "Unsubscribe anytime" note. Once the
+  // status line has text it gets its normal spacing back.
+  function addStyle() {
+    if (document.getElementById("kjm-turnstile-style")) return;
+    var css = document.createElement("style");
+    css.id = "kjm-turnstile-style";
+    css.textContent = ".kjm-turnstile.is-asking + [aria-live]:empty{min-height:0;margin-top:0}";
+    document.head.appendChild(css);
+  }
+
   function settle(st, value) {
     var w = st.waiters; st.waiters = [];
     w.forEach(function (fn) { fn(value); });
@@ -53,6 +65,7 @@
       // the page forms are one-row flex layouts, and a widget inside the row
       // squeezed the email box and button (rolled-back deploy, 2026-12-04).
       var slot = document.createElement("div");
+      addStyle();
       slot.className = "kjm-turnstile";
       slot.style.maxWidth = getComputedStyle(form).maxWidth;   // match the form's width cap
       var note = document.createElement("p");
@@ -65,11 +78,12 @@
       form.insertAdjacentElement("afterend", slot);
       st.id = ts.render(box, {
         sitekey: SITEKEY, action: ACTION, appearance: "interaction-only", size: "flexible",
-        callback: function (t) { st.token = t; st.failed = false; st.interactive = false; note.textContent = ""; slot.style.margin = ""; settle(st, t); },
+        callback: function (t) { st.token = t; st.failed = false; st.interactive = false; note.textContent = ""; slot.style.margin = ""; slot.classList.remove("is-asking"); settle(st, t); },
         "expired-callback": function () { st.token = ""; },
         "before-interactive-callback": function () {
           st.interactive = true;
-          slot.style.margin = "12px 0 4px";
+          slot.style.margin = "12px 0 0";
+          slot.classList.add("is-asking");
           note.textContent = "One more step: tick the box below to confirm you're human.";
         },
         "error-callback": function () { st.token = ""; st.failed = true; st.interactive = false; settle(st, ""); return true; },
