@@ -101,7 +101,7 @@
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true; say("Sending...");
     try {
-      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, function () { say("Tick the box below to finish signing up. It sends as soon as you do."); }) : "";
+      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, function () { say("Tick the box above to finish signing up. It sends as soon as you do."); }) : "";
       say("Sending...");
       var res = await fetch("/api/subscribe", {
         method: "POST",

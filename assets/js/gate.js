@@ -40,7 +40,7 @@
     btn.disabled = true;
     say("Opening the post...");
     try {
-      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, function () { say("Tick the box below to open the post. It opens as soon as you do."); }) : "";
+      var turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, function () { say("Tick the box above to open the post. It opens as soon as you do."); }) : "";
       say("Opening the post...");
       var res = await fetch("/api/subscribe", {
         method: "POST",

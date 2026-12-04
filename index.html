@@ -849,7 +849,7 @@ layout: null
     const btn = form.querySelector("button");
     btn.disabled = true; say("Sending...");
     try {
-      const turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, () => say("Tick the box below to finish signing up. It sends as soon as you do.")) : "";
+      const turnstile = window.kjmTurnstile ? await window.kjmTurnstile.token(form, () => say("Tick the box above to finish signing up. It sends as soon as you do.")) : "";
       say("Sending...");
       const res = await fetch("/api/subscribe", {
         method: "POST",

@@ -84,7 +84,7 @@
 
   /* Resolves to the form's token, or "" if Turnstile failed or never answered.
      onWait (optional) runs once if the submit has to wait for the visitor to
-     tick the box, so the form can show "Tick the box below..." meanwhile.
+     tick the box, so the form can show "Tick the box above..." meanwhile.
      Waits QUIET_WAIT for an invisible check, and up to CLICK_WAIT while the
      visitor is being asked to tick the box. */
   function token(form, onWait) {
