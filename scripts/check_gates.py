@@ -132,4 +132,4 @@ if problems:
     for p in problems:
         print(f"  - {p}")
     sys.exit(1)
-print(f"Email gate check passed: every built post and listed page is gated.")
+print("Email gate check passed: every built post and listed page is gated.")
