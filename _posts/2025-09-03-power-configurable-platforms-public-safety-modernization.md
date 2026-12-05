@@ -12,4 +12,6 @@ thumbnail: "/assets/images/blog/2025-09-03-power-configurable-platforms-public-s
   <p style="margin: 0; font-size: 14px; opacity: 0.9;">Real-world lessons from helping agencies move beyond custom tech</p>
 </div>
 
+<!-- gate -->
+
 [Read the full article on Medium →](https://medium.com/slalom-blog/the-power-of-configurable-platforms-in-public-safety-modernization-a824d4b677d5)

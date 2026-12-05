@@ -12,4 +12,6 @@ thumbnail: "/assets/images/blog/buildingfoundationpublicsafety_slalom.webp"
   <p style="margin: 0; font-size: 14px; opacity: 0.9;">CJIS-Compliant Cloud Migration</p>
 </div>
 
+<!-- gate -->
+
 [Read the full article on Medium →](https://medium.com/slalom-blog/building-the-foundation-for-statewide-public-safety-modernization-8e0178985a5e) 
