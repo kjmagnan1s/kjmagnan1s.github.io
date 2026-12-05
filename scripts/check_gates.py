@@ -8,14 +8,18 @@ _data/gated_pages.yml must carry it too.
 Checks:
   1. _config.yml defaults posts to `gated: true`.
   2. No post in _posts/ opts out with `gated: false`.
-  3. Every built post page in _site/ and every listed page contains the gate
-     (the #gated-rest block and the gate signup form).
+  3. Every built post page in _site/ and every listed page contains the gate:
+     a #gated-rest block with text that isn't nested inside a .prose block,
+     and a .gate section holding the gate signup form. Posts Jekyll skips
+     (published: false, or dated in the future) aren't counted.
 
 Run after `jekyll build` (it is part of `npm run build:site`), or alone:
   python3 scripts/check_gates.py
 """
 import re
 import sys
+from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,8 +40,52 @@ for post in sorted((ROOT / "_posts").glob("*.md")):
         problems.append(f"{post.relative_to(ROOT)}: opts out with `gated: false`")
 
 # 3. built output
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class GateParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.rest_depth = None
+        self.rest_nested = False
+        self.rest_text = []
+        self.form_in_gate = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        classes = (a.get("class") or "").split()
+        if a.get("id") == "gated-rest" and self.rest_depth is None:
+            self.rest_nested = any("prose" in c for _, c in self.stack)
+            self.rest_depth = len(self.stack)
+        if tag == "form" and "gate-form" in classes:
+            if any(t == "section" and "gate" in c for t, c in self.stack):
+                self.form_in_gate = True
+        if tag not in VOID:
+            self.stack.append((tag, classes))
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                del self.stack[i:]
+                break
+        if self.rest_depth is not None and len(self.stack) <= self.rest_depth:
+            self.rest_depth = -1
+
+    def handle_data(self, data):
+        if self.rest_depth is not None and self.rest_depth >= 0:
+            self.rest_text.append(data)
+
+
 def has_gate(html: str) -> bool:
-    return 'id="gated-rest"' in html and 'class="gate-form"' in html
+    p = GateParser()
+    p.feed(html)
+    return (
+        p.rest_depth is not None
+        and not p.rest_nested
+        and "".join(p.rest_text).strip() != ""
+        and p.form_in_gate
+    )
 
 if SITE.exists():
     posts = 0
@@ -50,7 +98,16 @@ if SITE.exists():
     def published(post):
         t = post.read_text()
         fm = t.split("---", 2)[1] if t.startswith("---") else ""
-        return not re.search(r"^published:\s*false\s*$", fm, re.M | re.I)
+        if re.search(r"^published:\s*false\s*$", fm, re.M | re.I):
+            return False
+        m = re.search(r"^date:\s*[\"']?([^\"'\n]+?)[\"']?\s*$", fm, re.M)
+        raw = m.group(1) if m else post.name[:10]
+        try:
+            when = datetime.fromisoformat(raw)
+        except ValueError:
+            when = datetime.fromisoformat(raw[:10])
+        now = datetime.now(when.tzinfo) if when.tzinfo else datetime.now()
+        return when <= now
     sources = sum(1 for p in (ROOT / "_posts").glob("*.md") if published(p))
     if posts == 0:
         problems.append("_site/: no built blog posts found; run jekyll build first")

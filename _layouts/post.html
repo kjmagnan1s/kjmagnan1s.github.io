@@ -21,7 +21,9 @@ the same key the leave-behind pop-up sets).
 {%- comment -%}
 Every post is gated (_config.yml defaults `gated: true`; scripts/check_gates.py
 enforces it). A post with a `<!-- gate -->` marker splits there. A post without
-one shows its first two paragraphs (one, if it is that short) and gates the rest.
+one shows its first two paragraphs (one, if it is that short) and gates the rest,
+splitting only where no block (div, list, table, and so on) is left open. If
+there is no such point, the whole post is gated.
 {%- endcomment -%}
 {%- assign is_gated = false -%}
 {%- if page.gated -%}
@@ -31,12 +33,35 @@ one shows its first two paragraphs (one, if it is that short) and gates the rest
     {%- assign gate_rest = parts[1] -%}
   {%- else -%}
     {%- assign paras = content | split: '</p>' -%}
-    {%- if paras.size > 3 -%}
-      {%- assign gate_top = paras[0] | append: '</p>' | append: paras[1] | append: '</p>' -%}
-    {%- else -%}
-      {%- assign gate_top = paras[0] | append: '</p>' -%}
-    {%- endif -%}
-    {%- assign gate_rest = content | remove_first: gate_top -%}
+    {%- assign block_tags = 'div,blockquote,ul,ol,table,figure,section,details,aside' | split: ',' -%}
+    {%- assign real_total = 0 -%}
+    {%- for piece in paras -%}
+      {%- if forloop.last -%}{%- break -%}{%- endif -%}
+      {%- unless piece contains 'class="tiktok' -%}{%- assign real_total = real_total | plus: 1 -%}{%- endunless -%}
+    {%- endfor -%}
+    {%- assign target = 1 -%}
+    {%- if real_total >= 3 -%}{%- assign target = 2 -%}{%- endif -%}
+    {%- assign gate_top = '' -%}
+    {%- assign prefix = '' -%}
+    {%- assign seen = 0 -%}
+    {%- for piece in paras -%}
+      {%- if forloop.last -%}{%- break -%}{%- endif -%}
+      {%- assign prefix = prefix | append: piece | append: '</p>' -%}
+      {%- unless piece contains 'class="tiktok' -%}{%- assign seen = seen | plus: 1 -%}{%- endunless -%}
+      {%- if seen >= target -%}
+        {%- assign balanced = true -%}
+        {%- assign probe = prefix | append: ' ' -%}
+        {%- for tag in block_tags -%}
+          {%- assign open_tag = '<' | append: tag -%}
+          {%- assign close_tag = '</' | append: tag | append: '>' -%}
+          {%- assign opens = probe | split: open_tag | size -%}
+          {%- assign closes = probe | split: close_tag | size -%}
+          {%- if opens != closes -%}{%- assign balanced = false -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if balanced -%}{%- assign gate_top = prefix -%}{%- break -%}{%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign gate_rest = content | slice: gate_top.size, content.size -%}
   {%- endif -%}
   {%- assign gate_rest_text = gate_rest | strip_html | strip -%}
   {%- if gate_rest_text != "" -%}{%- assign is_gated = true -%}{%- endif -%}
