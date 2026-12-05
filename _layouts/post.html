@@ -18,11 +18,28 @@ the same key the leave-behind pop-up sets).
   {%- assign content_with_player = first_para | append: tiktok_player -%}
   {%- assign content = content | replace_first: first_para, content_with_player -%}
 {%- endif -%}
-{%- if page.gated and content contains gate_marker -%}
-  {%- assign is_gated = true -%}
-  {%- assign parts = content | split: gate_marker -%}
-{%- else -%}
-  {%- assign is_gated = false -%}
+{%- comment -%}
+Every post is gated (_config.yml defaults `gated: true`; scripts/check_gates.py
+enforces it). A post with a `<!-- gate -->` marker splits there. A post without
+one shows its first two paragraphs (one, if it is that short) and gates the rest.
+{%- endcomment -%}
+{%- assign is_gated = false -%}
+{%- if page.gated -%}
+  {%- if content contains gate_marker -%}
+    {%- assign parts = content | split: gate_marker -%}
+    {%- assign gate_top = parts[0] -%}
+    {%- assign gate_rest = parts[1] -%}
+  {%- else -%}
+    {%- assign paras = content | split: '</p>' -%}
+    {%- if paras.size > 3 -%}
+      {%- assign gate_top = paras[0] | append: '</p>' | append: paras[1] | append: '</p>' -%}
+    {%- else -%}
+      {%- assign gate_top = paras[0] | append: '</p>' -%}
+    {%- endif -%}
+    {%- assign gate_rest = content | remove_first: gate_top -%}
+  {%- endif -%}
+  {%- assign gate_rest_text = gate_rest | strip_html | strip -%}
+  {%- if gate_rest_text != "" -%}{%- assign is_gated = true -%}{%- endif -%}
 {%- endif -%}
 <header class="band band-navy">
   {% include site-nav.html %}
@@ -36,13 +53,13 @@ the same key the leave-behind pop-up sets).
 </header>
 
 <main class="band band-paper">
-  <article class="wrap wrap-read">
+  <article class="wrap wrap-read" data-kjm-post>
     {%- if is_gated %}
     <div class="prose">
-      {{ parts[0] }}
+      {{ gate_top }}
     </div>
     <div class="gated prose" id="gated-rest" inert>
-      {{ parts[1] }}
+      {{ gate_rest }}
       {%- include post-faq.html %}
     </div>
     <section class="gate" aria-labelledby="gate-title">

@@ -26,6 +26,9 @@ defaults:
       type: "posts"
     values:
       layout: post
+      # Every post sits behind the free email gate (see _layouts/post.html).
+      # scripts/check_gates.py fails the build if a post opts out.
+      gated: true
 
 collections:
   posts:

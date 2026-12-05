@@ -17,6 +17,21 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:image" content="https://kevinjmagnan.com/wrapped/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+/* Email gate: open the page before first paint for anyone this browser already
+   signed up (localStorage kjm_sub) or anyone arriving from an emailed link
+   (?ref=email). Same logic as _layouts/default.html for gated posts. */
+(function () {
+  var params = new URLSearchParams(location.search), fromEmail = params.get("ref") === "email", known = false;
+  try { if (fromEmail) localStorage.setItem("kjm_sub", "1"); known = !!localStorage.getItem("kjm_sub"); } catch (e) {}
+  if (fromEmail || known) document.documentElement.classList.add("unlocked");
+  if (fromEmail) {
+    params.delete("ref");
+    var q = params.toString();
+    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+})();
+</script>
 <link rel="preload" href="/assets/fonts/fonts.css" as="style">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <style>
@@ -90,6 +105,23 @@
   td code { font-size: .78em; overflow-wrap: anywhere; }
   .table-wrap { overflow-x: auto; }
 
+  .gated { max-height: 11rem; overflow: hidden; margin-top: 1.1em; -webkit-mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); }
+  .gated [tabindex="-1"]:focus { outline: none; }
+  .gate { margin-top: -2rem; position: relative; padding: 28px clamp(20px, 4vw, 36px); border: 2px solid var(--ink); border-radius: 12px; background: #fbf4ea; color: var(--ink); }
+  .gate-title { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.1; letter-spacing: -.02em; border: 0; padding: 0; margin: 0; }
+  .gate-copy { margin-top: 10px; max-width: 56ch; line-height: 1.55; }
+  .gate-form { margin-top: 18px; }
+  .gate-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+  .gate-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gate-row input { flex: 1 1 220px; min-width: 0; padding: 12px; border: 1.5px solid var(--ink); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .gate-row button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--orange); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .gate-row button:disabled { opacity: .6; cursor: default; }
+  .gate-status { min-height: 1.3em; margin-top: 10px; font-size: .9rem; }
+  .gate-status.err { color: var(--rust); }
+  .gate-small { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
+  .gate-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  html.unlocked .gated { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  html.unlocked .gate { display: none; }
   .cta { margin-top: 2.4em; padding: 28px; border-radius: 12px; background: var(--navy-deep); color: var(--paper); }
   .cta p { color: var(--paper-dim); }
   .cta strong { color: var(--orange); }
@@ -130,7 +162,9 @@
 <li><strong>An evening, plus a few review rounds.</strong> My first video took six rounds of notes. This prompt is written so yours takes fewer.</li>
 </ul>
 
-<h2 id="the-prompt">The prompt</h2>
+<div id="the-prompt">
+<div class="gated" id="gated-rest" inert>
+<h2 id="prompt-heading">The prompt</h2>
 <p>Paste this into Claude Code or Codex from your home folder. It asks you six questions first, then mines your year, shows you five looks, and lets you pick a story before it builds anything.</p>
 <div class="prompt">
   <span class="copy">
@@ -239,8 +273,29 @@ ALSO WRITE: the copy-paste version of this prompt for my followers, a short how-
 <div class="cta">
   <p><strong>Made one?</strong> Tag me on TikTok or Instagram <a href="https://www.tiktok.com/@vibewithkevin">@vibewithkevin</a>. I want to see your builder type.</p>
 </div>
+</div>
+<section class="gate" aria-labelledby="gate-title">
+  <h2 id="gate-title" class="gate-title">Get the prompt for free</h2>
+  <p class="gate-copy">Leave your email to get the prompt, the step-by-step, and every receipt behind my numbers. You'll also get my free kit, and I'll email you every new post.</p>
+  <form class="gate-form" novalidate data-turnstile>
+    <label class="gate-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+    <label class="gate-label" for="gate-email">Email</label>
+    <div class="gate-row">
+      <input id="gate-email" type="email" name="email" placeholder="you@email.com" required autocomplete="email" enterkeyhint="send">
+      <button type="submit">Get the prompt</button>
+    </div>
+  </form>
+  <p class="gate-status" aria-live="polite"></p>
+  <p class="gate-small">Free. Unsubscribe anytime.</p>
+</section>
+</div>
 </div></main>
 
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebPage", "name": "Make your own Wrapped", "url": "https://kevinjmagnan.com/wrapped/", "isAccessibleForFree": false, "hasPart": {"@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".gated"}}
+</script>
+<script src="/assets/js/turnstile.js" defer></script>
+<script src="/assets/js/gate.js" defer></script>
 <script>
   const timers = new WeakMap();
   let lastMessage = "";
