@@ -43,7 +43,7 @@ export const BLOCKS = {
   },
   crash_course: {
     title: "Claude Code crash course",
-    text: "My most-watched video: 141K plays and 6,750 saves.",
+    text: "My most-watched video: 141K plays and 6,735 saves.",
     href: "https://www.tiktok.com/@vibewithkevin/video/7591684867440626974",
     about: "A short video that gets a beginner started with Claude Code, an AI tool that goes beyond chat. For people new to AI tools or stuck on ChatGPT.",
   },
