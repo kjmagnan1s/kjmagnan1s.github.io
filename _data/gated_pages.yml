@@ -2,3 +2,4 @@
 # Every blog post is gated automatically; list leave-behind and how-to pages here.
 # scripts/check_gates.py fails the build if one of these ships without the gate.
 - wrapped/index.html
+- desktop/index.html

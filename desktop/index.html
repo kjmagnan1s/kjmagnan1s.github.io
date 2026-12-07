@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I'm done with the terminal · Kevin Magnan</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#071a31">
+<meta name="description" content="Everything that shipped in the Claude Code desktop app in 2026, how I use the pieces that matter most, and the one reason left to stay in the terminal.">
+<meta property="og:title" content="I'm done with the terminal">
+<meta property="og:description" content="Every Claude Code desktop update from April to December 2026, how I use it, and the one exception.">
+<meta property="og:url" content="https://kevinjmagnan.com/desktop/">
+<meta property="og:image" content="https://kevinjmagnan.com/desktop/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://kevinjmagnan.com/desktop/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* Email gate: open the page before first paint for anyone this browser already
+   signed up (localStorage kjm_sub) or anyone arriving from an emailed link
+   (?ref=email). Same logic as _layouts/default.html for gated posts. */
+(function () {
+  var params = new URLSearchParams(location.search), fromEmail = params.get("ref") === "email", known = false;
+  try { if (fromEmail) localStorage.setItem("kjm_sub", "1"); known = !!localStorage.getItem("kjm_sub"); } catch (e) {}
+  if (fromEmail || known) document.documentElement.classList.add("unlocked");
+  if (fromEmail) {
+    params.delete("ref");
+    var q = params.toString();
+    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+})();
+</script>
+<link rel="preload" href="/assets/fonts/fonts.css" as="style">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+    --navy: #0b2340; --navy-deep: #071a31; --paper: #f3e6d3; --paper-dim: #cdbfae;
+    --orange: #e0662a; --rust: #a8431a; --ink: #0a1628; --ink-dim: #3b4a5e;
+    --font-heading: "Fraunces", Georgia, serif; --font-body: "Source Serif 4", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 19px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--orange); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+
+  .band-navy { background: var(--navy-deep); color: var(--paper); }
+  .head { max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 5vw, 64px) clamp(48px, 7vw, 96px); }
+  .home { display: inline-block; font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--paper); margin-bottom: clamp(24px, 5vw, 56px); }
+  .home span { color: var(--orange); margin-right: .35em; }
+  .home:hover { color: var(--orange); }
+  .kicker { font-family: var(--font-heading); font-style: italic; color: var(--orange); font-size: 1.1rem; }
+  h1 { margin-top: 12px; max-width: 14ch; font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.8rem, 1.4rem + 5vw, 5.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--orange); }
+  .sub { margin-top: 24px; max-width: 52ch; font-size: 1.15rem; color: var(--paper-dim); text-wrap: pretty; }
+  .byline { margin-top: 18px; font-size: .98rem; color: var(--paper-dim); }
+  .jump { display: inline-block; margin-top: 28px; padding: 12px 22px; border-radius: 999px; background: var(--orange); color: var(--ink); font-family: var(--font-heading); font-weight: 600; text-decoration: none; }
+  .jump:hover { background: var(--paper); }
+
+  main .col { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 32px) clamp(64px, 8vw, 112px); }
+  main h2 { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem); line-height: 1.08; letter-spacing: -.025em; margin: 1.9em 0 .6em; padding-top: .9em; border-top: 2px solid var(--ink); text-wrap: balance; }
+  main h2:first-child { margin-top: 0; }
+  main p, main ul, main ol { margin-top: 1em; }
+  main p, main li { color: #22303f; text-wrap: pretty; }
+  main ul { padding-left: 1.3em; }
+  main li { margin-top: .45em; }
+  main li::marker { color: var(--rust); }
+  main a { color: var(--rust); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  main a:hover { color: var(--ink); }
+  main strong { color: var(--ink); }
+  code { font-family: var(--mono); font-size: .82em; background: rgba(10,22,40,.07); padding: .08em .35em; border-radius: 4px; }
+
+  .rule { margin-top: 1.2em; padding: 22px 24px; border: 2px solid var(--ink); background: #fbf4ea; border-radius: 12px; font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.4; color: var(--ink); }
+
+  .shipped { list-style: none; padding-left: 0; }
+  .shipped > li { margin-top: 1.6em; padding-top: 1.1em; border-top: 1px solid rgba(10,22,40,.15); }
+  .shipped > li:first-child { border-top: 0; padding-top: 0; }
+  .when { display: block; font-family: var(--font-heading); font-weight: 600; font-size: .9rem; letter-spacing: .02em; color: var(--rust); }
+  .shipped h3 { font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; line-height: 1.2; letter-spacing: -.015em; margin-top: .15em; }
+  .shipped .use { margin-top: .7em; padding: 12px 16px; border-radius: 8px; background: rgba(10,22,40,.05); }
+  .shipped .use strong { font-family: var(--font-heading); }
+  .shipped .src { margin-top: .5em; font-size: .88rem; color: var(--ink-dim); }
+
+  .gated { max-height: 11rem; overflow: hidden; margin-top: 1.1em; -webkit-mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); }
+  .gated [tabindex="-1"]:focus { outline: none; }
+  .gate { margin-top: -2rem; position: relative; padding: 28px clamp(20px, 4vw, 36px); border: 2px solid var(--ink); border-radius: 12px; background: #fbf4ea; color: var(--ink); }
+  .gate-title { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.1; letter-spacing: -.02em; border: 0; padding: 0; margin: 0; }
+  .gate-copy { margin-top: 10px; max-width: 56ch; line-height: 1.55; }
+  .gate-form { margin-top: 18px; }
+  .gate-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+  .gate-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gate-row input { flex: 1 1 220px; min-width: 0; padding: 12px; border: 1.5px solid var(--ink); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .gate-row button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--orange); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .gate-row button:disabled { opacity: .6; cursor: default; }
+  .gate-status { min-height: 1.3em; margin-top: 10px; font-size: .9rem; }
+  .gate-status.err { color: var(--rust); }
+  .gate-small { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
+  .gate-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  html.unlocked .gated { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  html.unlocked .gate { display: none; }
+  .cta { margin-top: 2.4em; padding: 28px; border-radius: 12px; background: var(--navy-deep); color: var(--paper); }
+  .cta p { color: var(--paper-dim); }
+  .cta strong { color: var(--orange); }
+  .cta a { color: var(--paper); }
+</style>
+</head>
+<body>
+<header class="band-navy"><div class="head">
+  <a class="home" href="/"><span>&larr;</span>Kevin Magnan</a>
+  <p class="kicker">Claude Code desktop</p>
+  <h1>I'm done with the <em>terminal.</em></h1>
+  <p class="sub">I've run Claude Code in the terminal since last year, and for months I went back and forth with the desktop app. Two weeks ago I quit the terminal for good. Here's everything that shipped in the desktop app this year, how I use the pieces that matter most, and the one reason left to stay in the terminal.</p>
+  <p class="byline">By Kevin Magnan · @vibewithkevin · Updated December 7, 2026</p>
+  <a class="jump" href="#shipped">See the full list</a>
+</div></header>
+
+<main><div class="col">
+<h2 id="the-rule">The short version</h2>
+<p>If you use Claude Code, work in the desktop app. It has a terminal tab, so you don't give anything up.</p>
+<p class="rule">Stay in the terminal only if one workflow switches between models all day: Claude, Codex, and Gemini side by side.</p>
+<p>That's what terminal workspaces like <a href="https://herdr.dev/tui/">herdr</a> are built for. If that isn't you, the list below is what you're missing.</p>
+
+<div id="shipped">
+<div class="gated" id="gated-rest" inert>
+<h2 id="shipped-heading">Everything that shipped, newest first</h2>
+<ol class="shipped">
+
+<li>
+  <span class="when">December 4, 2026</span>
+  <h3>Settings, memory, and a pile of quality-of-life fixes</h3>
+  <p>Claude drafts your <code>CLAUDE.md</code> for you, and you can edit it, your memory, and <code>settings.json</code> right in the app. You can send a message to a subagent while it runs, and <code>Cmd+Shift+J</code> jumps to the next session that needs you. Changed images show a before and after in the diff. Sessions without a project folder preview the pages, images, and PDFs Claude makes, and cloud sessions can start without a repo. You can also remap most shortcuts and shrink the browser, terminal, and side chats into a mini view.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2128934718662172914">ClaudeDevs thread</a></p>
+</li>
+
+<li>
+  <span class="when">November 24, 2026</span>
+  <h3>Install an artifact as its own app (beta)</h3>
+  <p>A page your session builds can become a real app on your Mac or Windows machine, with its own icon.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2125315491522650299">ClaudeDevs announcement</a></p>
+</li>
+
+<li>
+  <span class="when">November 23, 2026</span>
+  <h3><code>/ship</code>, plus Files, Changes, and Terminal tabs</h3>
+  <p><code>/ship</code> commits, opens the pull request, reviews it, and works through review comments and failing checks. The side panel holds Files, Changes, and Terminal as tabs, and each one pops out into its own window.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2124959438175981965">ClaudeDevs announcement</a></p>
+</li>
+
+<li>
+  <span class="when">November 13, 2026</span>
+  <h3>Mods, including custom themes</h3>
+  <p>Mods are plugins that change the desktop app itself. Since November 13 they can set custom themes: your own colors and an animated background behind the conversation. Tell Claude how you want it to look, or start from Anthropic's theme examples.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2121392666244186327">ClaudeDevs announcement</a></p>
+</li>
+
+<li>
+  <span class="when">October 14, 2026</span>
+  <h3>Nested sessions and a sidebar that tells you who needs you</h3>
+  <p>One session can start others for parallel tasks, and the sidebar shows which ones are waiting on you. The same update added saved environments, <code>/btw</code> side questions, and a live to-do list. If you were nesting terminals in tmux, this is that, built in.</p>
+  <p class="use"><strong>How I use it:</strong> When I'm not in a Claude Code Project, I use nested sessions to kick off other work from one session and let that session manage it. I used to lose track of twenty terminals running at once. Now Claude Code orchestrates those sessions for me.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2110445844675838148">ClaudeDevs thread</a></p>
+</li>
+
+<li>
+  <span class="when">September 17, 2026</span>
+  <h3>Claude Code Projects (beta)</h3>
+  <p>One chat splits the work into parallel threads with shared memory, and they keep going after you close your laptop. This is Claude Code Projects, not the Projects feature in the Claude chat app; they're two different things. Nested sessions are the light version. This is the one that made me switch. It's a waitlisted beta, and it uses up your usage limits faster.</p>
+  <p class="use"><strong>How I use it:</strong> Any new build or large build goes into a Claude Code Project now. I have about 10 already. It's the best way I've found to build at scale, because of the orchestration and the quality-of-life features. It can run locally or in Claude's cloud, so it does double duty, and it works with Claude Design, so what it builds looks great.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/claude-projects">Claude Code docs</a></p>
+</li>
+
+<li>
+  <span class="when">September 2, 2026</span>
+  <h3>Computer use in the background (Mac)</h3>
+  <p>Claude can drive Mac apps in the background while you keep working.</p>
+  <p class="use"><strong>How I use it:</strong> It fills out forms for me and does work in Cloudflare.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2095226982644830648">ClaudeDevs announcement</a></p>
+</li>
+
+<li>
+  <span class="when">August 17, 2026</span>
+  <h3><code>/design</code> artboards</h3>
+  <p>Claude lays out designs on artboards you can export as PNG or PDF.</p>
+  <p class="src">Source: <a href="https://x.com/ClaudeDevs/status/2089471692762673408">ClaudeDevs announcement</a></p>
+</li>
+
+<li>
+  <span class="when">July 2026</span>
+  <h3>A built-in browser and an iOS Simulator pane</h3>
+  <p>A browser and, on Mac, an iOS Simulator sit next to the conversation, so Claude can open what it built and check it.</p>
+  <p class="use"><strong>How I use it:</strong> It goes out, does research, and shows me HTML pages and renders.</p>
+  <p class="src">Source: <a href="https://code.claude.com/docs/en/whats-new/2026-w30">Claude Code release notes</a></p>
+</li>
+
+<li>
+  <span class="when">June 18, 2026</span>
+  <h3>Artifacts (beta)</h3>
+  <p>A session can publish a live page, like a pull request walkthrough or a dashboard.</p>
+  <p class="use"><strong>How I use it:</strong> Everything I want to see goes into an artifact now: user journeys, prototypes, all of it. They're shareable, and they're the most compelling way I've found to show work.</p>
+  <p class="src">Source: <a href="https://claude.com/changelog/claude-code-artifacts-beta">Claude changelog</a></p>
+</li>
+
+<li>
+  <span class="when">April 14, 2026</span>
+  <h3>The redesign: a real terminal, live preview, and Auto-fix</h3>
+  <p>The desktop redesign added a terminal you can type in yourself, a live preview of your app that Claude clicks through to check its own work, comments right on the diff, Auto-fix for failing checks, and Merge when ready.</p>
+  <p class="src">Source: <a href="https://claude.com/resources/articles/claude-code-desktop-redesign">Claude Code desktop redesign</a></p>
+</li>
+
+</ol>
+
+<h2 id="terminal-only">What still only works in the terminal</h2>
+<p>To be fair to the terminal, a few things still don't run in the desktop app:</p>
+<ul>
+<li>Agent teams</li>
+<li><code>claude --print</code> and scripting Claude Code in CI</li>
+<li>Some permission flags you pass at launch</li>
+</ul>
+<p>If your day depends on one of these, keep a terminal open for it. For everything else, the desktop app already has a terminal tab.</p>
+
+<div class="cta">
+  <p><strong>Made the switch?</strong> Tell me which update did it for you on TikTok or Instagram <a href="https://www.tiktok.com/@vibewithkevin">@vibewithkevin</a>.</p>
+</div>
+</div>
+<section class="gate" aria-labelledby="gate-title">
+  <h2 id="gate-title" class="gate-title">Get the full list for free</h2>
+  <p class="gate-copy">Leave your email to see every update, how I use them, and what still needs the terminal. You'll also get my free kit, and I'll email you every new post.</p>
+  <form class="gate-form" novalidate data-turnstile>
+    <label class="gate-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+    <label class="gate-label" for="gate-email">Email</label>
+    <div class="gate-row">
+      <input id="gate-email" type="email" name="email" placeholder="you@email.com" required autocomplete="email" enterkeyhint="send">
+      <button type="submit">See the list</button>
+    </div>
+  </form>
+  <p class="gate-status" aria-live="polite"></p>
+  <p class="gate-small">Free. Unsubscribe anytime.</p>
+</section>
+</div>
+</div></main>
+
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebPage", "name": "I'm done with the terminal", "url": "https://kevinjmagnan.com/desktop/", "isAccessibleForFree": false, "hasPart": {"@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".gated"}}
+</script>
+<script src="/assets/js/turnstile.js" defer></script>
+<script src="/assets/js/gate.js" defer></script>
+</body>
+</html>
