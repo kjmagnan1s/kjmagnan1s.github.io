@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The one line behind my new brand · Kevin Magnan</title>
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#071a31">
+<meta name="description" content="The framework, brief prompt, and exact image prompts behind Tiny Town, the redesign Fable 5.2 led for my newsletter.">
+<meta property="og:title" content="The one line behind my new brand">
+<meta property="og:description" content="The framework and exact prompts behind Tiny Town.">
+<meta property="og:url" content="https://kevinjmagnan.com/tiny-town/">
+<meta property="og:image" content="https://kevinjmagnan.com/tiny-town/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://kevinjmagnan.com/tiny-town/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* Email gate: open the page before first paint for anyone this browser already
+   signed up (localStorage kjm_sub) or anyone arriving from an emailed link
+   (?ref=email). Same logic as _layouts/default.html for gated posts. */
+(function () {
+  var params = new URLSearchParams(location.search), fromEmail = params.get("ref") === "email", known = false;
+  try { if (fromEmail) localStorage.setItem("kjm_sub", "1"); known = !!localStorage.getItem("kjm_sub"); } catch (e) {}
+  if (fromEmail || known) document.documentElement.classList.add("unlocked");
+  if (fromEmail) {
+    params.delete("ref");
+    var q = params.toString();
+    try { history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+})();
+</script>
+<link rel="preload" href="/assets/fonts/fonts.css" as="style">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root {
+    --navy: #0b2340; --navy-deep: #071a31; --paper: #f3e6d3; --paper-dim: #cdbfae;
+    --orange: #e0662a; --rust: #a8431a; --ink: #0a1628; --ink-dim: #3b4a5e;
+    --font-heading: "Fraunces", Georgia, serif; --font-body: "Source Serif 4", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 19px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--orange); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; border-radius: 4px; }
+
+  .band-navy { background: var(--navy-deep); color: var(--paper); }
+  .head { max-width: 1120px; margin: 0 auto; padding: 28px clamp(16px, 5vw, 64px) clamp(48px, 7vw, 96px); }
+  .home { display: inline-block; font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; text-decoration: none; color: var(--paper); margin-bottom: clamp(24px, 5vw, 56px); }
+  .home span { color: var(--orange); margin-right: .35em; }
+  .home:hover { color: var(--orange); }
+  .kicker { font-family: var(--font-heading); font-style: italic; color: var(--orange); font-size: 1.1rem; }
+  h1 { margin-top: 12px; max-width: 14ch; font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.8rem, 1.4rem + 5vw, 5.4rem); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+  h1 em { font-style: italic; font-weight: 400; color: var(--orange); }
+  .sub { margin-top: 24px; max-width: 52ch; font-size: 1.15rem; color: var(--paper-dim); text-wrap: pretty; }
+  .byline { margin-top: 18px; font-size: .98rem; color: var(--paper-dim); }
+  .jump { display: inline-block; margin-top: 28px; padding: 12px 22px; border-radius: 999px; background: var(--orange); color: var(--ink); font-family: var(--font-heading); font-weight: 600; text-decoration: none; }
+  .jump:hover { background: var(--paper); }
+
+  main .col { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) clamp(16px, 5vw, 32px) clamp(64px, 8vw, 112px); }
+  main h2 { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem); line-height: 1.08; letter-spacing: -.025em; margin: 1.9em 0 .6em; padding-top: .9em; border-top: 2px solid var(--ink); text-wrap: balance; }
+  main h2:first-child { margin-top: 0; }
+  main p, main ul, main ol { margin-top: 1em; }
+  main p, main li { color: #22303f; text-wrap: pretty; }
+  main ul { padding-left: 1.3em; }
+  main li { margin-top: .45em; }
+  main li::marker { color: var(--rust); }
+  main a { color: var(--rust); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  main a:hover { color: var(--ink); }
+  main strong { color: var(--ink); }
+  code { font-family: var(--mono); font-size: .82em; background: rgba(10,22,40,.07); padding: .08em .35em; border-radius: 4px; }
+
+  .rule { margin-top: 1.2em; padding: 22px 24px; border: 2px solid var(--ink); background: #fbf4ea; border-radius: 12px; font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.4; color: var(--ink); }
+
+  .shipped { list-style: none; padding-left: 0; }
+  .shipped > li { margin-top: 1.6em; padding-top: 1.1em; border-top: 1px solid rgba(10,22,40,.15); }
+  .shipped > li:first-child { border-top: 0; padding-top: 0; }
+  .when { display: block; font-family: var(--font-heading); font-weight: 600; font-size: .9rem; letter-spacing: .02em; color: var(--rust); }
+  .shipped h3 { font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; line-height: 1.2; letter-spacing: -.015em; margin-top: .15em; }
+  .shipped .use { margin-top: .7em; padding: 12px 16px; border-radius: 8px; background: rgba(10,22,40,.05); }
+  .shipped .use strong { font-family: var(--font-heading); }
+  .shipped .src { margin-top: .5em; font-size: .88rem; color: var(--ink-dim); }
+
+  .gated { max-height: 11rem; overflow: hidden; margin-top: 1.1em; -webkit-mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); mask-image: linear-gradient(rgb(0 0 0 / .55), transparent 80%); }
+  .gated [tabindex="-1"]:focus { outline: none; }
+  .gate { margin-top: -2rem; position: relative; padding: 28px clamp(20px, 4vw, 36px); border: 2px solid var(--ink); border-radius: 12px; background: #fbf4ea; color: var(--ink); }
+  .gate-title { font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.1; letter-spacing: -.02em; border: 0; padding: 0; margin: 0; }
+  .gate-copy { margin-top: 10px; max-width: 56ch; line-height: 1.55; }
+  .gate-form { margin-top: 18px; }
+  .gate-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+  .gate-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gate-row input { flex: 1 1 220px; min-width: 0; padding: 12px; border: 1.5px solid var(--ink); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .gate-row button { padding: 12px 18px; border: 0; border-radius: 8px; background: var(--orange); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .gate-row button:disabled { opacity: .6; cursor: default; }
+  .gate-status { min-height: 1.3em; margin-top: 10px; font-size: .9rem; }
+  .gate-status.err { color: var(--rust); }
+  .gate-small { margin-top: 6px; font-size: .82rem; color: var(--ink-dim); }
+  .gate-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  html.unlocked .gated { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  html.unlocked .gate { display: none; }
+  .cta { margin-top: 2.4em; padding: 28px; border-radius: 12px; background: var(--navy-deep); color: var(--paper); }
+  .cta p { color: var(--paper-dim); }
+  .cta strong { color: var(--orange); }
+  .cta a { color: var(--paper); }
+  .prompt { position: relative; margin-top: 1.2em; }
+  .prompt pre { background: var(--navy-deep); color: var(--paper); border-radius: 10px; padding: 56px 22px 40px; max-block-size: 18rem; overflow-y: auto; overscroll-behavior: contain; font-family: var(--mono); font-size: .78rem; line-height: 1.6; white-space: pre-wrap; }
+  .prompt::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 56px; border-radius: 0 0 10px 10px; background: linear-gradient(to bottom, transparent, var(--navy-deep)); pointer-events: none; }
+  .prompt-note { font-size: .9rem; color: var(--ink-dim); margin-top: .5em; }
+  .prompt pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .copy { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; display: flex; align-items: center; gap: 10px; }
+  .copy-button { min-inline-size: 24px; min-block-size: 24px; padding: 8px 16px; border: 1px solid var(--paper-dim); border-radius: 999px; background: var(--orange); color: var(--ink); font-family: var(--font-heading); font-weight: 600; font-size: .95rem; cursor: pointer; }
+  .copy-button:hover { background: var(--paper); }
+  .copy-button[data-copied] { background: var(--paper); }
+  .tip { font-family: var(--font-heading); font-size: .9rem; color: var(--paper); opacity: 0; transition: opacity .2s; }
+  .copy-button[data-copied] + .tip, .copy-button[data-failed] + .tip { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 3.1em; margin-top: 1.1em; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .05em; width: 2.1em; height: 2.1em; border-radius: 50%; background: var(--navy-deep); color: var(--paper); font-family: var(--font-heading); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 1.2em; }
+  .pair figure { margin: 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 18px 34px -20px rgba(10,22,40,.6); }
+  .pair figcaption { font-size: .85rem; color: var(--ink-dim); margin-top: 6px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<header class="band-navy"><div class="head">
+  <a class="home" href="/"><span>&larr;</span>Kevin Magnan</a>
+  <p class="kicker">Tiny Town</p>
+  <h1>The one line behind my <em>new brand.</em></h1>
+  <p class="sub">My local events newsletter looked like an old person made it. Fable 5.2 led the redesign, and the idea that won came from one line in its own brief. Here's the framework I'd use again, the brief prompt, and the exact image prompts behind Tiny Town.</p>
+  <p class="byline">By Kevin Magnan · @vibewithkevin · Updated December 17, 2026</p>
+  <a class="jump" href="#framework">Get the framework</a>
+</div></header>
+
+<main><div class="col">
+<h2 id="the-line">The short version</h2>
+<p>Put this line in every design prompt you write:</p>
+<p class="rule">Give me at least one option I would not ask for but might love.</p>
+<p>Fable 5.2 wrote it into the brief for my newsletter's redesign. Four brand identities came back, and the one in that slot was Tiny Town: tiny model people acting out each weekend on one giant everyday object.</p>
+<div class="pair">
+  <figure><img src="img/before-almanac.webp" width="780" height="1100" alt="The old newsletter: a dark green serif wordmark with a clock tower, centered headlines, and a boxed weekend forecast on cream paper." fetchpriority="high"><figcaption>Before: the old design.</figcaption></figure>
+  <figure><img src="img/after-tiny-town.webp" width="780" height="1100" alt="The new home page: tiny model figures climb a giant coffee cup on a powder-blue backdrop and paint the newsletter's name on its sleeve, under the line small towns, big weekend." fetchpriority="high"><figcaption>After: Tiny Town. The signup sits under the cup.</figcaption></figure>
+</div>
+
+<div id="framework">
+<div class="gated" id="gated-rest" inert>
+<h2 id="framework-heading">The framework</h2>
+<p>My prompts to Fable were dictated and rough. The wording didn't matter much. These moves did:</p>
+<ol class="steps">
+<li><strong>Give your reaction, not the solution.</strong> I first told it to look like Taylor Swift, breweries, Apple, and Spotify. It built ten designs that took those words literally, and they all looked like templates. "It feels like an old person made it" was the useful part.</li>
+<li><strong>Reject fast and plainly.</strong> I wrote "these aren't doing it for me" and nothing else. If you soften it, you get a polite version of the same miss.</li>
+<li><strong>Make it ask before it builds.</strong> Before round two, Fable asked me two questions: what's wrong with what exists, and which world is closest to right. I answered "templates," "no visual punch," and "consumer brands." That took ten seconds and aimed the whole next round.</li>
+<li><strong>Look, don't read.</strong> Round one researched layouts by reading about them. Round two opened 20 real brands in a browser and screenshotted them.</li>
+<li><strong>Build the brand before the layout.</strong> Logo and original art first, pages after. Starting from the email's boxes is why round one all looked alike.</li>
+<li><strong>Save one slot for the wild card.</strong> One option has to be something you wouldn't ask for but might love. Without that slot, you get four safe answers.</li>
+<li><strong>Give the image model one rule.</strong> Don't ask it for "a cool header." Give it a narrow job and repeat the same style block every time. The rule is what makes separate images look like one set.</li>
+</ol>
+
+<h2 id="brief">The brief prompt</h2>
+<p>This is the brief, cut down so it works for any project. Paste it into Claude Code or the Claude app and fill in the brackets.</p>
+<div class="prompt">
+  <span class="copy">
+    <button type="button" class="copy-button" command="--copy" commandfor="brief-text" aria-label="Copy the brief prompt">Copy</button>
+    <span class="tip" role="status"></span>
+  </span>
+  <pre tabindex="0" aria-label="the brief prompt, scrollable"><code id="brief-text">Redesign [your project] as a brand, not a layout. Follow these steps in order, and don&#x27;t skip step 1.
+
+1. Before you design anything, look at what exists today and ask me two multiple-choice questions: what&#x27;s wrong with it, and which world feels closest to right. Offer four real, different worlds with example brands in each. Wait for my answers.
+
+2. Open 15 to 20 real brands from the world I pick in a browser and screenshot them. Don&#x27;t read about them. Under each one, write one line on the move worth stealing.
+
+3. Design four brand identities, one at a time. Each one must differ in idea, not just palette. At least one must be something I would not ask for but might love.
+
+4. Start each one from the brand, not the page: a logo, at least six original images in one consistent style, a palette, and type. Then show it on real things: my home page at phone width, three social posts, and one physical object.
+
+5. Critique your own work against the reference screenshots. Redo anything that looks like a template or looks generated.
+
+6. Put all four in one gallery I can scroll on my phone. End with your pick in three sentences and at most three questions only I can answer.</code></pre>
+</div>
+<p class="prompt-note">Scroll to read it all. <strong>Copy</strong> grabs the whole thing.</p>
+
+<h2 id="images">The image prompts</h2>
+<p>The first try was a model-railroad Christmas village on a red tabletop. It was well made, and it was the old-person look all over again, so it got thrown out.</p>
+<div class="pair">
+  <figure><img src="img/village-rejected.webp" width="600" height="750" alt="The rejected first try: a crowded miniature Christmas village with a brick bank, a clock tower, and a tuba band in fake snow." loading="lazy"><figcaption>Rejected: a Christmas village.</figcaption></figure>
+  <figure><img src="img/tiny-cocoa.webp" width="1080" height="1350" alt="Tiny figures ice skate on a giant mug of hot cocoa between marshmallows, on a powder-blue backdrop." loading="lazy"><figcaption>Kept: one giant object, one backdrop.</figcaption></figure>
+</div>
+<p>The fix was one rule: one giant everyday object, a few tiny figures, the same powder-blue backdrop in every scene, and no text in the image. Every word on the site is real type laid on top, which is why it looks designed instead of generated.</p>
+<p>Here's the style block, word for word, with the first three image lines. Every batch started with this same block.</p>
+<div class="prompt">
+  <span class="copy">
+    <button type="button" class="copy-button" command="--copy" commandfor="style-text" aria-label="Copy the Tiny Town style block">Copy</button>
+    <span class="tip" role="status"></span>
+  </span>
+  <pre tabindex="0" aria-label="the Tiny Town style block, scrollable"><code id="style-text">Use your image generation tool three separate times to make three separate 4:5 portrait photographs, a consistent series. The series: miniature photography in which tiny HO-scale model figurines (faceless painted model people, about 2 cm tall, in winter coats) act out a weekend event on top of ONE giant real everyday object, shot on a seamless powder-blue paper backdrop (hex near #A9D4F5) that fills the frame, crisp soft studio light, shallow depth of field, real macro photography, playful and witty, modern and clean, never a cluttered Christmas village. No text, no logos, no real brands.
+Image 1, save as tiny-tuba.png: a giant shiny brass tuba lying on its side; a dozen tiny figurines stand inside and around its huge bell as if it were a bandstand, some holding tiny tubas.
+Image 2, save as tiny-cocoa.png: a giant ceramic mug of hot cocoa seen from slightly above; tiny figurines ice-skate across the smooth chocolate surface between floating marshmallow islands, one tiny figure sits on a marshmallow.
+Image 3, save as tiny-cookie.png: giant frosted sugar cookies laid out as a winding path of stepping stones; tiny figurines walk the path carrying tiny shopping bags, one stops to look at a sprinkle as big as a log.
+Save all three in the current directory.</code></pre>
+</div>
+<p class="prompt-note">Scroll to read it all. <strong>Copy</strong> grabs the whole thing.</p>
+<div class="pair">
+  <figure><img src="img/tiny-tuba.webp" width="1080" height="1350" alt="A brass band of tiny figures plays inside the bell of a giant tuba." loading="lazy"><figcaption>tiny-tuba</figcaption></figure>
+  <figure><img src="img/tiny-cookie.webp" width="1080" height="1350" alt="Tiny shoppers walk a path of giant frosted sugar cookies." loading="lazy"><figcaption>tiny-cookie</figcaption></figure>
+</div>
+<p>To make your own series, keep the shape and swap in your rule:</p>
+<div class="prompt">
+  <span class="copy">
+    <button type="button" class="copy-button" command="--copy" commandfor="yours-text" aria-label="Copy the style block template">Copy</button>
+    <span class="tip" role="status"></span>
+  </span>
+  <pre tabindex="0" aria-label="the style block template, scrollable"><code id="yours-text">Use your image generation tool three separate times to make three separate 4:5 portrait photographs, a consistent series. The series: [your one rule: who or what, doing what, on what], shot on a seamless [one backdrop color] paper backdrop (hex near [#hex]) that fills the frame, [your light and camera], playful and witty, modern and clean, never [the look you want to avoid]. No text, no logos, no real brands.
+Image 1, save as [name-1].png: [one giant object] and what the [figures] do on it.
+Image 2, save as [name-2].png: [one giant object] and what the [figures] do on it.
+Image 3, save as [name-3].png: [one giant object] and what the [figures] do on it.
+Save all three in the current directory.</code></pre>
+</div>
+
+<h2 id="how">How it ran</h2>
+<ul>
+<li><strong>Images:</strong> the Codex image tool, run from the command line with <code>codex exec</code>. It's included in my ChatGPT plan, so each image cost $0. It does use up your Codex limits faster than normal turns.</li>
+<li><strong>Batches:</strong> three images per prompt, about three minutes per run. Every Tiny Town image was a first try.</li>
+<li><strong>Check at full size:</strong> the figures came out with small painted faces even though every prompt said "faceless," and two scenes have a figure that's too big. Look at hands, faces, and scale before you post.</li>
+</ul>
+
+<div class="cta">
+  <p><strong>Made your own set?</strong> Show me on TikTok or Instagram <a href="https://www.tiktok.com/@vibewithkevin">@vibewithkevin</a>.</p>
+</div>
+</div>
+<section class="gate" aria-labelledby="gate-title">
+  <h2 id="gate-title" class="gate-title">Get the framework for free</h2>
+  <p class="gate-copy">Leave your email to get the framework, the brief prompt, and the exact image prompts. You'll also get my free kit, and I'll email you every new post.</p>
+  <form method="post" class="gate-form" novalidate data-turnstile>
+    <label class="gate-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
+    <label class="gate-label" for="gate-email">Email</label>
+    <div class="gate-row">
+      <input id="gate-email" type="email" name="email" placeholder="you@email.com" required autocomplete="email" enterkeyhint="send">
+      <button type="submit">Get the prompts</button>
+    </div>
+  </form>
+  <p class="gate-status" aria-live="polite"></p>
+  <p class="gate-small">Free. Unsubscribe anytime.</p>
+</section>
+</div>
+</div></main>
+
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebPage", "name": "The one line behind my new brand", "url": "https://kevinjmagnan.com/tiny-town/", "isAccessibleForFree": false, "hasPart": {"@type": "WebPageElement", "isAccessibleForFree": false, "cssSelector": ".gated"}}
+</script>
+<script src="/assets/js/turnstile.js" defer></script>
+<script src="/assets/js/gate.js" defer></script>
+<script>
+  const timers = new WeakMap();
+  let lastMessage = "";
+  function report(button, ok) {
+    const tip = button.nextElementSibling;
+    clearTimeout(timers.get(button));
+    button.removeAttribute("data-copied"); button.removeAttribute("data-failed");
+    let message = ok ? "Copied" : "Copy failed";
+    if (message === lastMessage) message += "\u00A0";
+    lastMessage = message;
+    tip.textContent = "";
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    requestAnimationFrame(() => (tip.textContent = message));
+    timers.set(button, setTimeout(() => { button.removeAttribute("data-copied"); button.removeAttribute("data-failed"); tip.textContent = ""; }, 2000));
+  }
+  async function copy(button, target) {
+    const text = target.innerText.trim();
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); report(button, true); }
+    catch { report(button, false); }
+  }
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", (e) => { if (e.command === "--copy") copy(e.source, e.target); }, true);
+  } else {
+    document.addEventListener("click", (e) => {
+      if (e.defaultPrevented) return;
+      const b = e.target.closest('button[command="--copy"]');
+      if (!b) return;
+      const t = document.getElementById(b.getAttribute("commandfor"));
+      if (t) copy(b, t);
+    });
+  }
+</script>
+</body>
+</html>
