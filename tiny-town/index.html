@@ -125,11 +125,9 @@
 
 
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 1.2em; }
-  .pair figure, .scenes figure { margin: 0; }
-  .pair img, .scenes img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 18px 34px -20px rgba(10,22,40,.6); }
-  .pair figcaption, .scenes figcaption { font-size: .85rem; color: var(--ink-dim); margin-top: 6px; line-height: 1.4; }
-  .scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 1.2em; }
-  @media (width < 560px) { .scenes { grid-template-columns: 1fr 1fr; } .scenes figure:last-child { display: none; } }
+  .pair figure { margin: 0; }
+  .pair img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 18px 34px -20px rgba(10,22,40,.6); }
+  .pair figcaption { font-size: .85rem; color: var(--ink-dim); margin-top: 6px; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -209,10 +207,9 @@ Image 3, save as tiny-cookie.png: giant frosted sugar cookies laid out as a wind
 Save all three in the current directory.</code></pre>
 </div>
 <p class="prompt-note">Scroll to read it all. <strong>Copy</strong> grabs the whole thing.</p>
-<div class="scenes">
+<div class="pair">
   <figure><img src="img/tiny-tuba.webp" width="1080" height="1350" alt="A brass band of tiny figures plays inside the bell of a giant tuba." loading="lazy"><figcaption>tiny-tuba</figcaption></figure>
   <figure><img src="img/tiny-cookie.webp" width="1080" height="1350" alt="Tiny shoppers walk a path of giant frosted sugar cookies." loading="lazy"><figcaption>tiny-cookie</figcaption></figure>
-  <figure><img src="img/tiny-steak.webp" width="1080" height="1350" alt="Tiny construction workers set up restaurant tables inside a giant cast-iron skillet." loading="lazy"><figcaption>tiny-steak</figcaption></figure>
 </div>
 <p>To make your own series, keep the shape and swap in your rule:</p>
 <div class="prompt">
@@ -241,7 +238,7 @@ Save all three in the current directory.</code></pre>
 <section class="gate" aria-labelledby="gate-title">
   <h2 id="gate-title" class="gate-title">Get the framework for free</h2>
   <p class="gate-copy">Leave your email to get the framework, the brief prompt, and the exact image prompts. You'll also get my free kit, and I'll email you every new post.</p>
-  <form class="gate-form" novalidate data-turnstile>
+  <form method="post" class="gate-form" novalidate data-turnstile>
     <label class="gate-hp">Company <input name="company" tabindex="-1" autocomplete="off"></label>
     <label class="gate-label" for="gate-email">Email</label>
     <div class="gate-row">
